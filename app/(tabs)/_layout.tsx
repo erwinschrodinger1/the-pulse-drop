@@ -1,7 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { useColorScheme } from 'react-native';
 
 import { palette } from '@/constants/theme';
 
@@ -14,17 +13,16 @@ const tabs = [
 
 export default function TabsLayout() {
   const { t } = useTranslation();
-  const c = palette[useColorScheme() === 'dark' ? 'dark' : 'light'];
 
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: c.primary,
-        tabBarInactiveTintColor: c.muted,
-        tabBarStyle: { backgroundColor: c.surface, borderTopColor: c.line },
+        tabBarActiveTintColor: palette.primary,
+        tabBarInactiveTintColor: palette.muted,
+        tabBarStyle: { backgroundColor: palette.surface, borderTopColor: palette.line },
         tabBarLabelStyle: { fontFamily: 'Mukta_600SemiBold', fontSize: 12 },
-        sceneStyle: { backgroundColor: c.bg },
+        sceneStyle: { backgroundColor: palette.bg },
       }}
     >
       {tabs.map((tab) => (

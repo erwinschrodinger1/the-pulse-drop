@@ -7,10 +7,8 @@ module.exports = {
   presets: [require('nativewind/preset')],
   theme: {
     extend: {
-      // Every token resolves to a CSS variable set per colour scheme in app/_layout.tsx.
-      colors: Object.fromEntries(
-        Object.keys(palette.light).map((k) => [k, `var(--${k})`]),
-      ),
+      // Every token resolves to a CSS variable set in app/_layout.tsx.
+      colors: Object.fromEntries(Object.keys(palette).map((k) => [k, `var(--${k})`])),
       fontFamily: {
         display: ['Manrope_800ExtraBold'],
         'display-bold': ['Manrope_700Bold'],

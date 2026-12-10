@@ -11,7 +11,7 @@ import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
-import { useColorScheme, View } from 'react-native';
+import { View } from 'react-native';
 
 import { palette, themeVars } from '@/constants/theme';
 import { restoreLanguage } from '@/lib/i18n';
@@ -19,7 +19,6 @@ import { restoreLanguage } from '@/lib/i18n';
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
-  const scheme = useColorScheme() === 'dark' ? 'dark' : 'light';
   const [fontsLoaded, fontError] = useFonts({
     Manrope_700Bold,
     Manrope_800ExtraBold,
@@ -43,12 +42,12 @@ export default function RootLayout() {
   if (!ready) return null;
 
   return (
-    <View style={themeVars[scheme]} className="flex-1 bg-bg">
-      <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
+    <View style={themeVars} className="flex-1 bg-bg">
+      <StatusBar style="dark" />
       <Stack
         screenOptions={{
           headerShown: false,
-          contentStyle: { backgroundColor: palette[scheme].bg },
+          contentStyle: { backgroundColor: palette.bg },
         }}
       />
     </View>

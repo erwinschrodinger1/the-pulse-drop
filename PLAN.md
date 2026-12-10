@@ -91,7 +91,7 @@ Full redesign, not a port.
 - Logo: the hand-drawn mark is used as-is; the wordmark is recoloured from green to navy `#16213E` to match.
 - Hand-drawn ideation art (`.ideations/`, not in git) is reference for the feel, not shown in the UI. Motifs: soft blob shapes, one loose line around the donor photo on the ID card.
 - Manrope for headings, Mukta for body and Devanagari.
-- Light and dark mode from day one, using NativeWind tokens.
+- Light mode only for v1. Dark mode is postponed until the design is reworked (the earlier attempt is in git history).
 - New onboarding illustrations.
 - Tabs: **Home** (next donation, upcoming accepts/RSVPs, nearby needs) · **Requests** (map/list) · **Events** · **Profile** (ID card, credits, leaderboard).
 - Take from the old `origin/ui`: typed `BloodType`/`BloodRequest` models, shared `AppHeader`.
