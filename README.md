@@ -185,11 +185,9 @@ We need contributors in:
 
 ## 👥 Contributors
 
-| Name                  | Role                                     |
-| --------------------- | ---------------------------------------- |
-| **Nirjal Bhurtel**    | Founder, Designer, Developer             |
-| **Akarshan Shrestha** | Co-Founder, Frontend Developer, Designer |
-| **Aayusha Jaspau**    | Contributor                              |
+| Name               | Role                         |
+| ------------------ | ---------------------------- |
+| **Nirjal Bhurtel** | Founder, Designer, Developer |
 
 ---
 
