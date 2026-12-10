@@ -1,0 +1,13 @@
+{
+  "common": {
+    "appName": "the pulse drop",
+    "tagline": "a drop of blood, a pulse of life",
+    "comingSoon": "Coming soon"
+  },
+  "tabs": {
+    "home": "Home",
+    "requests": "Requests",
+    "events": "Events",
+    "profile": "Profile"
+  }
+}

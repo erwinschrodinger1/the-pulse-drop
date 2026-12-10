@@ -1,0 +1,13 @@
+{
+  "common": {
+    "appName": "the pulse drop",
+    "tagline": "रगतको एक थोपा, जीवनको एक धड्कन",
+    "comingSoon": "छिट्टै आउँदैछ"
+  },
+  "tabs": {
+    "home": "गृहपृष्ठ",
+    "requests": "अनुरोधहरू",
+    "events": "कार्यक्रमहरू",
+    "profile": "प्रोफाइल"
+  }
+}
