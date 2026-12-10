@@ -1,25 +1,23 @@
 {
   "expo": {
-    "name": "the-pulse-drop",
+    "name": "the pulse drop",
     "slug": "the-pulse-drop",
     "version": "1.0.0",
     "scheme": "the-pulse-drop",
     "platforms": ["ios", "android"],
-    "web": {
-      "bundler": "metro",
-      "output": "static",
-      "favicon": "./assets/favicon.png"
-    },
     "plugins": [
       "expo-router",
       [
         "expo-location",
         {
-          "locationAlwaysAndWhenInUsePermission": "Allow $(PRODUCT_NAME) to use your location."
+          "locationWhenInUsePermission": "Allow $(PRODUCT_NAME) to find blood requests near you."
         }
       ],
-      "expo-background-task",
-      "expo-localization"
+      "expo-localization",
+      "expo-font",
+      "@react-native-community/datetimepicker",
+      "expo-asset",
+      "expo-web-browser"
     ],
     "experiments": {
       "typedRoutes": true,
@@ -27,22 +25,22 @@
     },
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "splash": {
       "image": "./assets/splash.png",
       "resizeMode": "contain",
-      "backgroundColor": "#ffffff"
+      "backgroundColor": "#F6F8FC"
     },
     "assetBundlePatterns": ["**/*"],
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.thepulsedrop.thepulsedrop"
+      "bundleIdentifier": "com.thepulsedrop"
     },
     "android": {
-      "package": "com.thepulsedrop.thepulsedrop",
+      "package": "com.thepulsedrop",
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#ffffff"
+        "backgroundColor": "#F6F8FC"
       },
       "permissions": [
         "android.permission.ACCESS_COARSE_LOCATION",
