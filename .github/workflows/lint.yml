@@ -1,4 +1,4 @@
-name: Lint & Format Check
+name: Checks
 
 on:
   push:
@@ -16,13 +16,16 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: 18
+          node-version: 22
 
       - name: Install dependencies
         run: npm ci
 
-      - name: Run ESLint
+      - name: Lint, format and locale keys
         run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
 
       - name: Check Prettier formatting
         run: npx prettier --check .

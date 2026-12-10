@@ -1,0 +1,4 @@
+# Local design and ideation work (excluded from git per-machine)
+.design/
+.ideations/
+supabase/.temp/
