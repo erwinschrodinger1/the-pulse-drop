@@ -131,4 +131,21 @@ select e::uuid, u::uuid from (values
 insert into public.request_donors (request_id, donor_id)
 values ('de100000-0000-4000-8000-000000000002', 'de000000-0000-4000-8000-000000000001');
 
+-- Label everything as demo, so real people on the hosted project don't mistake it for real
+-- requests and drives. Triggers paused so the renames alert no one.
+set local session_replication_role = replica;
+
+update public.profiles set full_name = '[Demo] ' || full_name
+  where id::text like 'de000000-%' and full_name not like '[Demo]%';
+update auth.users set raw_user_meta_data = raw_user_meta_data || jsonb_build_object('full_name', '[Demo] ' || (raw_user_meta_data->>'full_name'))
+  where id::text like 'de000000-%' and raw_user_meta_data->>'full_name' not like '[Demo]%';
+update public.blood_requests set patient_name = '[Demo] ' || patient_name
+  where id::text like 'de100000-%' and patient_name not like '[Demo]%';
+update public.events set title = '[Demo] ' || title
+  where id::text like 'de200000-%' and title not like '[Demo]%';
+update public.donations set place_name = '[Demo] ' || place_name
+  where donor_id::text like 'de000000-%' and place_name not like '[Demo]%';
+
+set local session_replication_role = origin;
+
 commit;
