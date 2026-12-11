@@ -25,7 +25,7 @@ Core loop: request posted (pending) → admin approves → compatible, eligible 
 ### Matching
 
 - Donor home location, set via map picker, with optional refresh from current location. No background tracking.
-- Radius 5 → 10 → 15 → 20 → 30 km, widening every 10 min via `pg_cron` until enough donors accept. PostGIS `ST_DWithin`.
+- Radius 5 → 10 → 15 → 20 → 30 km, widening one ring every 15 min (a `pg_cron` job checks every 5 min) until enough donors accept. PostGIS `ST_DWithin`.
 - Notify only donors with compatible blood (red-cell table); exact group first at each step. Never notify the same donor twice.
 - Eligibility: ≥3 months since last donation, age 18–60, weight ≥45 kg, not marked unavailable.
 
@@ -59,12 +59,12 @@ Core loop: request posted (pending) → admin approves → compatible, eligible 
 ### Credits
 
 - Append-only `credit_events` ledger (user, reason, points, ref). The score is the sum of a user's events. Written only by DB triggers and functions.
-- Points: donation +100 (request or event), self-logged donation +30, accept ≤15 min +20, KYC verified +50, profile complete +10, no-show −50.
+- Points: logged donation +30 (at most one per 3 months), family confirms you donated +50, identity verified +50 (once), someone accepts a request through your share link +20, someone joins a drive you organise +10.
 - Unlocks at launch: tiers (Bronze / Silver / Gold / Platinum), badges, city leaderboard. Rewards screen shows "partners coming soon". A `rewards` table for CSR partners comes later.
 
 ### Auth
 
-- Email/password, email OTP, Google OAuth. Drop GitHub.
+- Email/password, email OTP, Google and Facebook OAuth, Cloudflare Turnstile captcha. Terms acceptance recorded at sign-up; users can delete their account.
 - Phone collected in E.164 and checked during KYC.
 
 ## Tech
@@ -72,8 +72,8 @@ Core loop: request posted (pending) → admin approves → compatible, eligible 
 - Expo (Android), Expo Router, NativeWind, TypeScript, i18next.
 - i18n: `en` + `ne` complete at launch. Adding a language = drop `locales/<code>.json` + one registry line; device locale auto-detected, missing keys fall back to `en`, a lint rule bans raw UI strings.
 - Supabase only: Postgres + PostGIS, RLS on every table, Storage, Edge Functions, `pg_cron`.
-- Push: Database Webhook on `requests` → Edge Function → Expo Push API (tokens in `push_tokens`). FCM credentials are uploaded to EAS. No Firebase Admin SDK in the repo.
-- Map: `react-native-maps` (Google Maps API key, kept in `.env`).
+- Push: database triggers and `pg_cron` jobs call `public.send_push`, which posts to the Expo Push API with `pg_net` (tokens in `push_tokens`). No Edge Function. FCM V1 credentials are uploaded to EAS. No Firebase Admin SDK in the repo.
+- Map: MapLibre (`@maplibre/maplibre-react-native`), no API key.
 - Worldwide-later: `country` column on profiles and requests, E.164 phones, no hardcoded Nepal logic.
 - Repo:
   - `supabase/` holds migrations, functions and the seed (dev fixtures only).
@@ -113,11 +113,13 @@ Each phase ends green on lint and tests, and is checked on a device.
 
 ## Housekeeping
 
-- Remove the `aku` and `aayusha` remotes, their local branches, and the stale branches (`to-be-stashed`, `supabase-auth`, `updates`, `updated-master`).
-- Remove those contributors from the README. History is not rewritten.
-- Firebase Admin key: only in unpushed `38140e8` on `add/firebase-notification`. Never push that branch.
+Done 2026-12-12:
+
+- `rebuild` became `master`; every other local and remote branch was deleted.
+- History was rewritten once to drop screenshots, `.claude/`, `graphify-out/` and a private deploy host. They are git-ignored now.
+- The Firebase Admin key was never pushed and is git-ignored (`*-firebase-adminsdk-*.json`).
 
 ## Workflow
 
-- Solo, open source. Small, meaningful commits on `rebuild`; no PRs.
+- Solo, open source. Small, meaningful commits on `master`; no PRs.
 - Commit only at checkpoints the maintainer has verified.
