@@ -27,9 +27,12 @@ export function EventBanner({
   return (
     <View className={`${box} items-center justify-center gap-1 bg-peri`}>
       <Text className="font-body-bold text-sm uppercase tracking-widest text-primary">
-        {start.toLocaleDateString(i18n.language, { weekday: 'short', month: 'short' })}
+        {start.toLocaleDateString(i18n.language, { weekday: 'short' })}
       </Text>
       <Text className="font-display text-3xl text-ink">{start.getDate()}</Text>
+      <Text className="font-body-bold text-sm uppercase tracking-widest text-muted">
+        {start.toLocaleDateString(i18n.language, { month: 'short' })}
+      </Text>
     </View>
   );
 }

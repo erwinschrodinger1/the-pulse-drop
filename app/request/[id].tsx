@@ -14,6 +14,7 @@ import {
   View,
 } from 'react-native';
 
+import { Badge } from '@/components/Badge';
 import { Button } from '@/components/Button';
 import { ConfirmSheet } from '@/components/ConfirmSheet';
 import { FormScreen } from '@/components/FormScreen';
@@ -132,11 +133,13 @@ export default function RequestDetailScreen() {
         </View>
       </View>
 
-      <Text
-        className={`self-start overflow-hidden rounded-md px-2 font-body-bold text-sm ${r.status === 'pending' || r.status === 'approved' ? 'bg-ok-tint text-ok' : 'bg-peri text-muted'}`}
-      >
-        {t(`requestDetail.status.${r.status}`)}
-      </Text>
+      <Badge
+        size="sm"
+        label={t(`requestDetail.status.${r.status}`)}
+        {...(r.status === 'pending' || r.status === 'approved'
+          ? { bg: 'bg-ok-tint', text: 'text-ok' }
+          : { bg: 'bg-peri', text: 'text-muted' })}
+      />
 
       <View className="gap-3 rounded-3xl bg-surface p-4">
         <View>

@@ -12,15 +12,16 @@ module.exports = {
     extend: {
       // Every token resolves to a CSS variable set in app/_layout.tsx.
       colors: Object.fromEntries(Object.keys(palette).map((k) => [k, `var(--${k})`])),
-      // One step above Tailwind's defaults for readability.
+      // One step above Tailwind's defaults for readability. No line heights: each font keeps its
+      // own, so Devanagari (Mukta needs ~1.66x) is never clipped at the top or bottom.
       fontSize: {
-        xs: [s(13), s(18)],
-        sm: [s(15), s(22)],
-        base: [s(17), s(26)],
-        lg: [s(19), s(28)],
-        xl: [s(21), s(30)],
-        '2xl': [s(25), s(32)],
-        '3xl': [s(32), s(38)],
+        xs: s(13),
+        sm: s(15),
+        base: s(17),
+        lg: s(19),
+        xl: s(21),
+        '2xl': s(25),
+        '3xl': s(32),
       },
       fontFamily: {
         display: ['Manrope_800ExtraBold'],

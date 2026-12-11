@@ -2,22 +2,19 @@ import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
+import { Badge } from '@/components/Badge';
 import { type BloodRequest, neededByLabel, type Urgency } from '@/lib/requests';
 
-const urgencyStyle: Record<Urgency, string> = {
-  critical: 'bg-coral text-on-coral',
-  urgent: 'bg-coral-tint text-coral',
-  planned: 'bg-peri text-muted',
+const urgencyStyle: Record<Urgency, { bg: string; text: string }> = {
+  critical: { bg: 'bg-coral', text: 'text-on-coral' },
+  urgent: { bg: 'bg-coral-tint', text: 'text-coral' },
+  planned: { bg: 'bg-peri', text: 'text-muted' },
 };
 
 export function UrgencyBadge({ urgency }: { urgency: Urgency }) {
   const { t } = useTranslation();
   return (
-    <Text
-      className={`overflow-hidden rounded-md px-2 font-body-bold text-xs uppercase tracking-wider ${urgencyStyle[urgency]}`}
-    >
-      {t(`requests.urgency.${urgency}`)}
-    </Text>
+    <Badge label={t(`requests.urgency.${urgency}`)} caps {...urgencyStyle[urgency]} />
   );
 }
 

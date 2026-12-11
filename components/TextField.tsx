@@ -11,7 +11,7 @@ export function TextField({ label, error, ...input }: Props) {
       <TextInput
         accessibilityLabel={label}
         placeholderTextColor={palette.muted}
-        className={`h-12 rounded-xl border bg-surface px-4 font-body text-base text-ink ${error ? 'border-coral' : 'border-line'}`}
+        className={`min-h-12 rounded-xl border bg-surface px-4 py-2.5 font-body text-base text-ink ${error ? 'border-coral' : 'border-line'}`}
         {...input}
       />
       {error ? <Text className="font-body text-sm text-coral">{error}</Text> : null}

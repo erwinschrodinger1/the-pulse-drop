@@ -5,6 +5,7 @@ import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-nati
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Avatar } from '@/components/Avatar';
+import { Badge } from '@/components/Badge';
 import { Button } from '@/components/Button';
 import { ListGroup, ListRow } from '@/components/ListRow';
 import { palette } from '@/constants/theme';
@@ -42,33 +43,30 @@ export default function ProfileScreen() {
     >
       <Text className="font-display text-3xl text-ink">{t('tabs.profile')}</Text>
 
-      <View className="flex-row items-center gap-3 rounded-3xl bg-surface p-4">
+      {/* The whole card opens the donor card to share. */}
+      <Pressable
+        accessibilityRole="button"
+        accessibilityHint={t('share.profileButton')}
+        onPress={() => router.push('/share-card')}
+        className="flex-row items-center gap-3 rounded-3xl bg-surface p-4 active:opacity-80"
+      >
         <Avatar name={profile.full_name} uri={avatarUrl(profile.avatar_path)} />
-        <View className="flex-1 gap-1">
+        <View className="flex-1 gap-1.5">
           <Text className="font-display text-xl text-ink">{profile.full_name}</Text>
           <View className="flex-row flex-wrap gap-1.5">
             {profile.blood_group ? (
-              <Text className="overflow-hidden rounded-md bg-coral px-2 font-body-bold text-xs text-on-coral">
-                {profile.blood_group}
-              </Text>
+              <Badge label={profile.blood_group} bg="bg-coral" text="text-on-coral" />
             ) : null}
-            <Text
-              className={`overflow-hidden rounded-md px-2 font-body-bold text-xs ${verified ? 'bg-ok-tint text-ok' : 'bg-peri text-muted'}`}
-            >
-              {verified ? '✓ ' : ''}
-              {t(`profile.kyc.${profile.kyc_status}`)}
-            </Text>
+            <Badge
+              label={`${verified ? '✓ ' : ''}${t(`profile.kyc.${profile.kyc_status}`)}`}
+              {...(verified
+                ? { bg: 'bg-ok-tint', text: 'text-ok' }
+                : { bg: 'bg-peri', text: 'text-muted' })}
+            />
           </View>
         </View>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t('share.profileButton')}
-          onPress={() => router.push('/share-card')}
-          className="h-11 w-11 items-center justify-center rounded-full bg-peri active:opacity-80"
-        >
-          <Ionicons name="share-social-outline" size={20} color={palette.primary} />
-        </Pressable>
-      </View>
+        <Ionicons name="chevron-forward" size={20} color={palette.muted} />
+      </Pressable>
 
       <ListGroup>
         <ListRow

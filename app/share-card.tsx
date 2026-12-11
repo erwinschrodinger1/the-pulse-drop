@@ -137,7 +137,6 @@ function DonorCard({
     .join('');
   const text = (size: number, family: string, color: string = palette.ink) => ({
     fontSize: size * u,
-    lineHeight: size * u * 1.15,
     fontFamily: family,
     color,
   });
@@ -261,21 +260,27 @@ function Chip({
   color: string;
   children: string;
 }) {
+  // Colour on a View so the font's tall line height can't stretch the chip.
   return (
-    <Text
-      allowFontScaling={false}
+    <View
       style={{
         backgroundColor: bg,
-        color,
-        fontSize: 13 * u,
-        fontFamily: 'Mukta_700Bold',
         paddingHorizontal: 10 * u,
         paddingVertical: 2 * u,
         borderRadius: 12 * u,
-        overflow: 'hidden',
       }}
     >
-      {children}
-    </Text>
+      <Text
+        allowFontScaling={false}
+        style={{
+          color,
+          fontSize: 13 * u,
+          fontFamily: 'Mukta_700Bold',
+          includeFontPadding: false,
+        }}
+      >
+        {children}
+      </Text>
+    </View>
   );
 }

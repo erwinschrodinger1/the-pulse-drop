@@ -29,9 +29,7 @@ export default function WelcomeScreen() {
       </View>
 
       <View className="gap-3">
-        <Text className="font-display text-3xl leading-9 text-ink">
-          {t('welcome.title')}
-        </Text>
+        <Text className="font-display text-3xl text-ink">{t('welcome.title')}</Text>
         <Text className="font-body text-base text-muted">{t('welcome.body')}</Text>
         <View className="mt-4 gap-1">
           <Button
