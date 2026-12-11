@@ -80,5 +80,86 @@
   },
   "language": {
     "choose": "Choose language"
+  },
+  "profile": {
+    "editProfile": "Edit profile",
+    "verification": "Identity verification",
+    "settings": "Settings",
+    "kyc": {
+      "unverified": "Not verified",
+      "pending": "Under review",
+      "verified": "Verified",
+      "rejected": "Not approved"
+    },
+    "loadFailed": "Couldn't load your profile. Pull down to try again.",
+    "retry": "Try again"
+  },
+  "eligibility": {
+    "nextDonation": "Next donation",
+    "eligibleNow": "You can donate now",
+    "inDays_one": "in {{count}} day",
+    "inDays_other": "in {{count}} days",
+    "lastDonated": "Last donated {{date}}",
+    "incomplete": "Add your blood group, date of birth and weight to be matched with requests.",
+    "age": "Donors need to be between 18 and 60 years old.",
+    "weight": "Donors need to weigh at least 45 kg.",
+    "unavailable": "You're paused. Turn on availability to get requests again.",
+    "completeProfile": "Complete your profile"
+  },
+  "home": {
+    "greeting": "Namaste,"
+  },
+  "editProfile": {
+    "title": "Edit profile",
+    "phone": "Phone",
+    "phoneHint": "Shared with a family only after you accept their request.",
+    "bloodGroup": "Blood group",
+    "dateOfBirth": "Date of birth",
+    "weight": "Weight (kg)",
+    "homeLocation": "Home location",
+    "homeLocationHint": "Used to find requests near you. Others never see it.",
+    "useCurrentLocation": "Use my current location",
+    "locationSet": "Saved",
+    "locationMissing": "Not set",
+    "available": "Available for requests",
+    "availableHint": "Turn off to pause alerts.",
+    "locked": "Locked after verification",
+    "save": "Save",
+    "saved": "Saved",
+    "errors": {
+      "phone": "Enter a valid phone number.",
+      "weight": "Enter your weight in kg.",
+      "locationDenied": "Allow location access to set your home area.",
+      "save": "Couldn't save. Please try again.",
+      "phoneTaken": "This phone number is already used by another account."
+    }
+  },
+  "verification": {
+    "title": "Identity verification",
+    "subtitle": "Verified donors can post requests and host blood drives.",
+    "idFront": "Citizenship or ID · front",
+    "idBack": "Citizenship or ID · back",
+    "selfie": "Selfie",
+    "idHint": "Clear photo, all corners visible",
+    "selfieHint": "Face the camera in good light",
+    "add": "Add",
+    "retake": "Retake",
+    "added": "Added",
+    "privacy": "Stored privately. Only our verification team can open these.",
+    "submit": "Submit for review",
+    "pending": "Thanks! We're reviewing your documents and will let you know.",
+    "verified": "You're verified.",
+    "rejected": "We couldn't verify these documents. Please add clearer photos and submit again.",
+    "errors": {
+      "upload": "Couldn't upload the photo. Please try again.",
+      "incomplete": "Add all three photos first.",
+      "camera": "Allow camera access to take the photo."
+    }
+  },
+  "settings": {
+    "title": "Settings",
+    "language": "Language",
+    "signOut": "Sign out",
+    "version": "Version {{version}}"
   }
 }

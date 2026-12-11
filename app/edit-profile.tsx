@@ -1,0 +1,268 @@
+import DateTimePicker from '@react-native-community/datetimepicker';
+import * as Location from 'expo-location';
+import { router } from 'expo-router';
+import { parsePhoneNumberFromString } from 'libphonenumber-js';
+import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { ActivityIndicator, Pressable, Switch, Text, View } from 'react-native';
+
+import { Button } from '@/components/Button';
+import { FormScreen } from '@/components/FormScreen';
+import { TextField } from '@/components/TextField';
+import { palette } from '@/constants/theme';
+import {
+  type BloodGroup,
+  bloodGroups,
+  formatDate,
+  updateProfile,
+  useProfile,
+} from '@/lib/profile';
+
+const toIsoDate = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+export default function EditProfileScreen() {
+  const { t, i18n } = useTranslation();
+  const { profile } = useProfile();
+
+  const [fullName, setFullName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [bloodGroup, setBloodGroup] = useState<BloodGroup | null>(null);
+  const [dateOfBirth, setDateOfBirth] = useState<string | null>(null);
+  const [weight, setWeight] = useState('');
+  const [location, setLocation] = useState<string | null>(null); // EWKT, only when changed
+  const [available, setAvailable] = useState(true);
+  const [pickingDate, setPickingDate] = useState(false);
+  const [locating, setLocating] = useState(false);
+  const [errors, setErrors] = useState<Record<string, string | undefined>>({});
+  const [formError, setFormError] = useState<string>();
+  const [saving, setSaving] = useState(false);
+  const [loaded, setLoaded] = useState(false);
+
+  // Fill the form once; later focus refreshes must not overwrite what the user is typing.
+  useEffect(() => {
+    if (!profile || loaded) return;
+    setFullName(profile.full_name);
+    setPhone(profile.phone ?? '');
+    setBloodGroup(profile.blood_group);
+    setDateOfBirth(profile.date_of_birth);
+    setWeight(profile.weight_kg?.toString() ?? '');
+    setAvailable(profile.available);
+    setLoaded(true);
+  }, [profile, loaded]);
+
+  if (!profile || !loaded) {
+    return (
+      <FormScreen title={t('editProfile.title')}>
+        <ActivityIndicator color={palette.primary} />
+      </FormScreen>
+    );
+  }
+
+  const locked = profile.kyc_status === 'verified';
+  const hasLocation = !!location || !!profile.home_location;
+
+  const useCurrentLocation = async () => {
+    setLocating(true);
+    setErrors((e) => ({ ...e, location: undefined }));
+    try {
+      const { status } = await Location.requestForegroundPermissionsAsync();
+      if (status !== 'granted') throw new Error('denied');
+      const { coords } = await Location.getCurrentPositionAsync({
+        accuracy: Location.Accuracy.Balanced,
+      });
+      setLocation(`SRID=4326;POINT(${coords.longitude} ${coords.latitude})`);
+    } catch {
+      setErrors((e) => ({ ...e, location: t('editProfile.errors.locationDenied') }));
+    } finally {
+      setLocating(false);
+    }
+  };
+
+  const save = async () => {
+    const parsedPhone = phone.trim()
+      ? parsePhoneNumberFromString(phone.trim(), 'NP')
+      : undefined;
+    const weightKg = weight.trim() ? Number(weight) : null;
+    const next = {
+      fullName: fullName.trim() ? undefined : t('auth.validation.fullName'),
+      phone:
+        phone.trim() && !parsedPhone?.isValid()
+          ? t('editProfile.errors.phone')
+          : undefined,
+      weight:
+        weightKg !== null && !(weightKg >= 20 && weightKg <= 300)
+          ? t('editProfile.errors.weight')
+          : undefined,
+    };
+    setErrors(next);
+    if (Object.values(next).some(Boolean)) return;
+
+    setSaving(true);
+    setFormError(undefined);
+    try {
+      await updateProfile(profile.id, {
+        full_name: fullName.trim(),
+        phone: parsedPhone?.number ?? null,
+        blood_group: bloodGroup,
+        date_of_birth: dateOfBirth,
+        weight_kg: weightKg,
+        available,
+        ...(location ? { home_location: location } : {}),
+      });
+      router.back();
+    } catch (error) {
+      const duplicatePhone = (error as { code?: string }).code === '23505';
+      setFormError(
+        t(duplicatePhone ? 'editProfile.errors.phoneTaken' : 'editProfile.errors.save'),
+      );
+      setSaving(false);
+    }
+  };
+
+  return (
+    <FormScreen title={t('editProfile.title')} error={formError}>
+      <TextField
+        label={t('auth.fields.fullName')}
+        value={fullName}
+        onChangeText={setFullName}
+        autoComplete="name"
+        error={errors.fullName}
+      />
+
+      <View className="gap-1.5">
+        <TextField
+          label={t('editProfile.phone')}
+          value={phone}
+          onChangeText={setPhone}
+          keyboardType="phone-pad"
+          autoComplete="tel"
+          placeholder="98XXXXXXXX"
+          error={errors.phone}
+        />
+        <Text className="font-body text-xs text-muted">{t('editProfile.phoneHint')}</Text>
+      </View>
+
+      <View className="gap-1.5">
+        <View className="flex-row justify-between">
+          <Text className="font-body-semibold text-sm text-muted">
+            {t('editProfile.bloodGroup')}
+          </Text>
+          {locked ? (
+            <Text className="font-body text-xs text-muted">
+              {t('editProfile.locked')}
+            </Text>
+          ) : null}
+        </View>
+        <View className="flex-row flex-wrap gap-2">
+          {bloodGroups.map((group) => {
+            const selected = group === bloodGroup;
+            return (
+              <Pressable
+                key={group}
+                accessibilityRole="radio"
+                accessibilityState={{ selected, disabled: locked }}
+                disabled={locked}
+                onPress={() => setBloodGroup(group)}
+                className={`h-11 w-[22%] items-center justify-center rounded-xl ${selected ? 'bg-coral' : 'border border-line bg-surface'} ${locked && !selected ? 'opacity-50' : ''}`}
+              >
+                <Text
+                  className={`font-display text-base ${selected ? 'text-on-coral' : 'text-coral'}`}
+                >
+                  {group}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
+      </View>
+
+      <View className="flex-row gap-3">
+        <View className="flex-1 gap-1.5">
+          <Text className="font-body-semibold text-sm text-muted">
+            {t('editProfile.dateOfBirth')}
+          </Text>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('editProfile.dateOfBirth')}
+            disabled={locked}
+            onPress={() => setPickingDate(true)}
+            className={`h-12 justify-center rounded-xl border border-line bg-surface px-4 ${locked ? 'opacity-50' : ''}`}
+          >
+            <Text className="font-body text-base text-ink">
+              {dateOfBirth
+                ? `${formatDate(dateOfBirth, i18n.language)} ${dateOfBirth.slice(0, 4)}`
+                : '—'}
+            </Text>
+          </Pressable>
+        </View>
+        <View className="flex-1">
+          <TextField
+            label={t('editProfile.weight')}
+            value={weight}
+            onChangeText={(v) => setWeight(v.replace(/[^0-9.]/g, ''))}
+            keyboardType="decimal-pad"
+            error={errors.weight}
+          />
+        </View>
+      </View>
+      {pickingDate ? (
+        <DateTimePicker
+          mode="date"
+          value={dateOfBirth ? new Date(`${dateOfBirth}T00:00:00`) : new Date(2000, 0, 1)}
+          maximumDate={new Date()}
+          onChange={(event, date) => {
+            setPickingDate(false);
+            if (event.type === 'set' && date) setDateOfBirth(toIsoDate(date));
+          }}
+        />
+      ) : null}
+
+      <View className="gap-1.5">
+        <View className="flex-row justify-between">
+          <Text className="font-body-semibold text-sm text-muted">
+            {t('editProfile.homeLocation')}
+          </Text>
+          <Text
+            className={`font-body-semibold text-sm ${hasLocation ? 'text-ok' : 'text-muted'}`}
+          >
+            {hasLocation
+              ? t('editProfile.locationSet')
+              : t('editProfile.locationMissing')}
+          </Text>
+        </View>
+        <Button
+          variant="secondary"
+          label={t('editProfile.useCurrentLocation')}
+          onPress={useCurrentLocation}
+          loading={locating}
+        />
+        <Text
+          className={`font-body text-xs ${errors.location ? 'text-coral' : 'text-muted'}`}
+        >
+          {errors.location ?? t('editProfile.homeLocationHint')}
+        </Text>
+      </View>
+
+      <View className="flex-row items-center gap-3 rounded-2xl border border-line bg-surface p-4">
+        <View className="flex-1">
+          <Text className="font-body-semibold text-base text-ink">
+            {t('editProfile.available')}
+          </Text>
+          <Text className="font-body text-sm text-muted">
+            {t('editProfile.availableHint')}
+          </Text>
+        </View>
+        <Switch
+          accessibilityLabel={t('editProfile.available')}
+          value={available}
+          onValueChange={setAvailable}
+          trackColor={{ true: palette.primary, false: palette.line }}
+          thumbColor={palette.surface}
+        />
+      </View>
+
+      <Button label={t('editProfile.save')} onPress={save} loading={saving} />
+    </FormScreen>
+  );
+}
