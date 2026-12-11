@@ -5,11 +5,12 @@ import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Button } from '@/components/Button';
+import { LoadError } from '@/components/LoadError';
 import { EligibilityCard } from '@/components/EligibilityCard';
+import { LevelProgress } from '@/components/LevelProgress';
 import { RequestCard } from '@/components/RequestCard';
 import { palette } from '@/constants/theme';
-import { badges, level, LIVES_PER_DONATION, type Stats } from '@/lib/achievements';
+import { badges, LIVES_PER_DONATION, type Stats } from '@/lib/achievements';
 import { useDonationHistory } from '@/lib/donations';
 import {
   eventTimes,
@@ -26,7 +27,7 @@ const NEARBY_REQUEST_KM = 10;
 export default function HomeScreen() {
   const { t, i18n } = useTranslation();
   const { top } = useSafeAreaInsets();
-  const { profile, failed, reload } = useProfile();
+  const { profile, failed, offline, reload } = useProfile();
   const history = useDonationHistory();
   const going = useGoingEvents();
   const hosted = useHostedHistory();
@@ -87,12 +88,7 @@ export default function HomeScreen() {
         {profile ? (
           <EligibilityCard profile={profile} />
         ) : failed ? (
-          <View className="gap-3">
-            <Text className="font-body text-base text-muted">
-              {t('profile.loadFailed')}
-            </Text>
-            <Button variant="secondary" label={t('profile.retry')} onPress={reload} />
-          </View>
+          <LoadError offline={offline} onRetry={reload} />
         ) : (
           <ActivityIndicator color={palette.primary} />
         )}
@@ -153,7 +149,13 @@ export default function HomeScreen() {
         </Section>
       ) : null}
 
-      {history.data ? <Impact stats={stats} /> : null}
+      {history.data ? (
+        <Impact
+          stats={stats}
+          credits={profile?.credit_balance ?? 0}
+          earned={profile?.credits_earned ?? 0}
+        />
+      ) : null}
     </ScrollView>
   );
 }
@@ -229,10 +231,16 @@ function DateRow({
   );
 }
 
-function Impact({ stats }: { stats: Stats }) {
+function Impact({
+  stats,
+  credits,
+  earned,
+}: {
+  stats: Stats;
+  credits: number;
+  earned: number;
+}) {
   const { t } = useTranslation();
-  const { current, next } = level(stats.donations);
-  const progress = next ? (stats.donations - current.at) / (next.at - current.at) : 1;
   return (
     <View className="gap-3">
       <Text className="font-display-bold text-lg text-ink">{t('home.impact')}</Text>
@@ -251,27 +259,17 @@ function Impact({ stats }: { stats: Stats }) {
             label={t('home.stats.answered', { count: stats.answered })}
           />
         </View>
-        <View className="gap-1.5">
-          <View className="flex-row items-center justify-between">
-            <Text className="font-display-bold text-base text-ink">
-              {t(`home.levels.${current.key}`)}
-            </Text>
-            {next ? (
-              <Text className="font-body text-sm text-muted">
-                {t('home.toNext', {
-                  count: next.at - stats.donations,
-                  level: t(`home.levels.${next.key}`),
-                })}
-              </Text>
-            ) : null}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityHint={t('credits.title')}
+          onPress={() => router.push('/credits')}
+          className="flex-row items-center gap-2 active:opacity-80"
+        >
+          <View className="flex-1">
+            <LevelProgress earned={earned} balance={credits} />
           </View>
-          <View className="h-2 overflow-hidden rounded-full bg-peri">
-            <View
-              className="h-2 rounded-full bg-primary"
-              style={{ width: `${progress * 100}%` }}
-            />
-          </View>
-        </View>
+          <Ionicons name="chevron-forward" size={18} color={palette.muted} />
+        </Pressable>
       </View>
 
       <View className="flex-row flex-wrap gap-2">

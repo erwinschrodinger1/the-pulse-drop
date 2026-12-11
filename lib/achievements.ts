@@ -25,17 +25,17 @@ export const badges: Badge[] = [
   { key: 'platinum', icon: 'trophy', earned: (s) => s.donations >= 25 },
 ];
 
-// Donation counts that change the donor level; the level is the highest reached.
+// Credit totals that change the donor level; the level is the highest reached.
 export const levels = [
   { key: 'new', at: 0 },
-  { key: 'bronze', at: 1 },
-  { key: 'silver', at: 5 },
-  { key: 'gold', at: 10 },
-  { key: 'platinum', at: 25 },
+  { key: 'bronze', at: 100 },
+  { key: 'silver', at: 500 },
+  { key: 'gold', at: 1000 },
+  { key: 'platinum', at: 2500 },
 ] as const;
 
-export function level(donations: number) {
-  const index = levels.filter((l) => donations >= l.at).length - 1;
+export function level(credits: number) {
+  const index = levels.filter((l) => credits >= l.at).length - 1;
   return {
     current: levels[index],
     next: levels[index + 1] as (typeof levels)[number] | undefined,

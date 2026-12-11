@@ -101,6 +101,99 @@ export type Database = {
           },
         ];
       };
+      credits: {
+        Row: {
+          amount: number;
+          attendee_id: string | null;
+          created_at: string;
+          donation_id: string | null;
+          donor_id: string | null;
+          event_id: string | null;
+          id: string;
+          reason: Database['public']['Enums']['credit_reason'];
+          redemption_id: string | null;
+          request_id: string | null;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount: number;
+          attendee_id?: string | null;
+          created_at?: string;
+          donation_id?: string | null;
+          donor_id?: string | null;
+          event_id?: string | null;
+          id?: string;
+          reason: Database['public']['Enums']['credit_reason'];
+          redemption_id?: string | null;
+          request_id?: string | null;
+          user_id: string;
+        };
+        Update: {
+          amount?: number;
+          attendee_id?: string | null;
+          created_at?: string;
+          donation_id?: string | null;
+          donor_id?: string | null;
+          event_id?: string | null;
+          id?: string;
+          reason?: Database['public']['Enums']['credit_reason'];
+          redemption_id?: string | null;
+          request_id?: string | null;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'credits_donation_id_fkey';
+            columns: ['donation_id'];
+            isOneToOne: false;
+            referencedRelation: 'donations';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'credits_event_id_attendee_id_fkey';
+            columns: ['event_id', 'attendee_id'];
+            isOneToOne: false;
+            referencedRelation: 'event_attendees';
+            referencedColumns: ['event_id', 'user_id'];
+          },
+          {
+            foreignKeyName: 'credits_event_id_fkey';
+            columns: ['event_id'];
+            isOneToOne: false;
+            referencedRelation: 'events';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'credits_redemption_id_fkey';
+            columns: ['redemption_id'];
+            isOneToOne: false;
+            referencedRelation: 'redemptions';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'credits_request_id_donor_id_fkey';
+            columns: ['request_id', 'donor_id'];
+            isOneToOne: false;
+            referencedRelation: 'request_donors';
+            referencedColumns: ['request_id', 'donor_id'];
+          },
+          {
+            foreignKeyName: 'credits_request_id_fkey';
+            columns: ['request_id'];
+            isOneToOne: false;
+            referencedRelation: 'blood_requests';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'credits_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       donations: {
         Row: {
           created_at: string;
@@ -110,8 +203,9 @@ export type Database = {
           place_name: string;
           place_type: Database['public']['Enums']['donation_place'];
           request_id: string | null;
+          award_donation: undefined | null;
         };
-        ComputedFields: never;
+        ComputedFields: 'award_donation';
         Insert: {
           created_at?: string;
           donated_on: string;
@@ -151,17 +245,21 @@ export type Database = {
         Row: {
           created_at: string;
           event_id: string;
+          referred_by: string | null;
           user_id: string;
+          award_drive: undefined | null;
         };
-        ComputedFields: never;
+        ComputedFields: 'award_drive';
         Insert: {
           created_at?: string;
           event_id: string;
+          referred_by?: string | null;
           user_id?: string;
         };
         Update: {
           created_at?: string;
           event_id?: string;
+          referred_by?: string | null;
           user_id?: string;
         };
         Relationships: [
@@ -170,6 +268,13 @@ export type Database = {
             columns: ['event_id'];
             isOneToOne: false;
             referencedRelation: 'events';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'event_attendees_referred_by_fkey';
+            columns: ['referred_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
             referencedColumns: ['id'];
           },
           {
@@ -242,6 +347,52 @@ export type Database = {
           },
         ];
       };
+      offers: {
+        Row: {
+          active: boolean;
+          category: Database['public']['Enums']['offer_category'];
+          cost: number;
+          created_at: string;
+          description: string | null;
+          id: string;
+          partner: string;
+          per_user_limit: number;
+          stock: number | null;
+          terms: string | null;
+          title: string;
+          valid_until: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          active?: boolean;
+          category: Database['public']['Enums']['offer_category'];
+          cost: number;
+          created_at?: string;
+          description?: string | null;
+          id?: string;
+          partner: string;
+          per_user_limit?: number;
+          stock?: number | null;
+          terms?: string | null;
+          title: string;
+          valid_until?: string | null;
+        };
+        Update: {
+          active?: boolean;
+          category?: Database['public']['Enums']['offer_category'];
+          cost?: number;
+          created_at?: string;
+          description?: string | null;
+          id?: string;
+          partner?: string;
+          per_user_limit?: number;
+          stock?: number | null;
+          terms?: string | null;
+          title?: string;
+          valid_until?: string | null;
+        };
+        Relationships: [];
+      };
       profiles: {
         Row: {
           available: boolean;
@@ -260,10 +411,16 @@ export type Database = {
           phone: string | null;
           updated_at: string;
           weight_kg: number | null;
+          credit_balance: number | null;
+          credits_earned: number | null;
           eligibility_issues: string[] | null;
           next_eligible_on: string | null;
         };
-        ComputedFields: 'eligibility_issues' | 'next_eligible_on';
+        ComputedFields:
+          | 'credit_balance'
+          | 'credits_earned'
+          | 'eligibility_issues'
+          | 'next_eligible_on';
         Insert: {
           available?: boolean;
           avatar_path?: string | null;
@@ -301,6 +458,52 @@ export type Database = {
           weight_kg?: number | null;
         };
         Relationships: [];
+      };
+      redemptions: {
+        Row: {
+          code: string;
+          cost: number;
+          created_at: string;
+          id: string;
+          offer_id: string;
+          used_at: string | null;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          code: string;
+          cost: number;
+          created_at?: string;
+          id?: string;
+          offer_id: string;
+          used_at?: string | null;
+          user_id: string;
+        };
+        Update: {
+          code?: string;
+          cost?: number;
+          created_at?: string;
+          id?: string;
+          offer_id?: string;
+          used_at?: string | null;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'redemptions_offer_id_fkey';
+            columns: ['offer_id'];
+            isOneToOne: false;
+            referencedRelation: 'offers';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'redemptions_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
       };
       reports: {
         Row: {
@@ -360,19 +563,23 @@ export type Database = {
       };
       request_donors: {
         Row: {
+          confirmed_at: string | null;
           created_at: string;
           donor_id: string;
           referred_by: string | null;
           request_id: string;
+          award_referral: undefined | null;
         };
-        ComputedFields: never;
+        ComputedFields: 'award_referral';
         Insert: {
+          confirmed_at?: string | null;
           created_at?: string;
           donor_id: string;
           referred_by?: string | null;
           request_id: string;
         };
         Update: {
+          confirmed_at?: string | null;
           created_at?: string;
           donor_id?: string;
           referred_by?: string | null;
@@ -420,6 +627,33 @@ export type Database = {
         };
         Returns: boolean;
       };
+      award_donation: {
+        Args: {
+          d: Omit<
+            Database['public']['Tables']['donations']['Row'],
+            Database['public']['Tables']['donations']['ComputedFields']
+          >;
+        };
+        Returns: undefined;
+      };
+      award_drive: {
+        Args: {
+          a: Omit<
+            Database['public']['Tables']['event_attendees']['Row'],
+            Database['public']['Tables']['event_attendees']['ComputedFields']
+          >;
+        };
+        Returns: undefined;
+      };
+      award_referral: {
+        Args: {
+          rd: Omit<
+            Database['public']['Tables']['request_donors']['Row'],
+            Database['public']['Tables']['request_donors']['ComputedFields']
+          >;
+        };
+        Returns: undefined;
+      };
       can_donate: {
         Args: {
           donor: Database['public']['Enums']['blood_group'];
@@ -429,6 +663,7 @@ export type Database = {
       };
       cancel_event: { Args: { event: string }; Returns: undefined };
       cancel_request: { Args: { request: string }; Returns: undefined };
+      close_request: { Args: { request: string }; Returns: undefined };
       compatible: {
         Args: {
           r: Omit<
@@ -437,6 +672,25 @@ export type Database = {
           >;
         };
         Returns: boolean;
+      };
+      confirm_donation: { Args: { donor: string; request: string }; Returns: undefined };
+      credit_balance: {
+        Args: {
+          p: Omit<
+            Database['public']['Tables']['profiles']['Row'],
+            Database['public']['Tables']['profiles']['ComputedFields']
+          >;
+        };
+        Returns: number;
+      };
+      credits_earned: {
+        Args: {
+          p: Omit<
+            Database['public']['Tables']['profiles']['Row'],
+            Database['public']['Tables']['profiles']['ComputedFields']
+          >;
+        };
+        Returns: number;
       };
       distance_km: {
         Args: {
@@ -583,10 +837,30 @@ export type Database = {
         };
         Returns: string;
       };
+      redeem_offer: {
+        Args: { offer: string };
+        Returns: {
+          code: string;
+          cost: number;
+          created_at: string;
+          id: string;
+          offer_id: string;
+          used_at: string | null;
+          user_id: string;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'redemptions';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       release_request: { Args: { request: string }; Returns: undefined };
       request_contacts: {
         Args: { request: string };
         Returns: {
+          confirmed: boolean;
+          donor_id: string;
           is_requester: boolean;
           name: string;
           phone: string;
@@ -632,10 +906,20 @@ export type Database = {
     };
     Enums: {
       blood_group: 'A+' | 'A-' | 'B+' | 'B-' | 'AB+' | 'AB-' | 'O+' | 'O-';
+      credit_reason:
+        | 'donation'
+        | 'request_donation'
+        | 'referral_accept'
+        | 'drive_join'
+        | 'drive_enrolment'
+        | 'drive_referral'
+        | 'redemption'
+        | 'verification';
       donation_place: 'hospital' | 'blood_drive' | 'blood_bank';
       kyc_status: 'unverified' | 'pending' | 'verified' | 'rejected';
+      offer_category: 'insurance' | 'pharmacy' | 'health_check' | 'lab' | 'other';
       report_reason: 'spam' | 'fake' | 'inappropriate' | 'other';
-      request_status: 'pending' | 'approved' | 'rejected' | 'cancelled';
+      request_status: 'pending' | 'approved' | 'rejected' | 'cancelled' | 'fulfilled';
       request_urgency: 'critical' | 'urgent' | 'planned';
     };
     CompositeTypes: {
@@ -758,10 +1042,21 @@ export const Constants = {
   public: {
     Enums: {
       blood_group: ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'],
+      credit_reason: [
+        'donation',
+        'request_donation',
+        'referral_accept',
+        'drive_join',
+        'drive_enrolment',
+        'drive_referral',
+        'redemption',
+        'verification',
+      ],
       donation_place: ['hospital', 'blood_drive', 'blood_bank'],
       kyc_status: ['unverified', 'pending', 'verified', 'rejected'],
+      offer_category: ['insurance', 'pharmacy', 'health_check', 'lab', 'other'],
       report_reason: ['spam', 'fake', 'inappropriate', 'other'],
-      request_status: ['pending', 'approved', 'rejected', 'cancelled'],
+      request_status: ['pending', 'approved', 'rejected', 'cancelled', 'fulfilled'],
       request_urgency: ['critical', 'urgent', 'planned'],
     },
   },

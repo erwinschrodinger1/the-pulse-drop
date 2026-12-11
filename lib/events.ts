@@ -114,8 +114,13 @@ export function useHostedHistory() {
   );
 }
 
-export async function joinEvent(id: string) {
-  rows(await supabase.from('event_attendees').insert({ event_id: id }));
+// `referrer` is the sharer id from the link the user opened, if any (earns them credits).
+export async function joinEvent(id: string, referrer?: string) {
+  rows(
+    await supabase
+      .from('event_attendees')
+      .insert({ event_id: id, referred_by: referrer ?? null }),
+  );
 }
 
 export async function leaveEvent(id: string, userId: string) {

@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Linking, Pressable, Share, Text, View } from 'react-native';
 
+import { LoadError } from '@/components/LoadError';
 import { Button } from '@/components/Button';
 import { ConfirmSheet } from '@/components/ConfirmSheet';
 import { EventBanner, GoingProgress } from '@/components/EventCard';
@@ -12,6 +13,7 @@ import { FormScreen } from '@/components/FormScreen';
 import { ReportButton } from '@/components/ReportButton';
 import { SwipeButton } from '@/components/SwipeButton';
 import { palette } from '@/constants/theme';
+import { isNetworkError } from '@/lib/errors';
 import { useSession } from '@/lib/auth';
 import { cancelEvent, eventWhen, joinEvent, leaveEvent, useEvent } from '@/lib/events';
 import { MAP_STYLE } from '@/lib/requests';
@@ -19,9 +21,10 @@ import { eventLink } from '@/lib/share';
 
 export default function EventDetailScreen() {
   const { t, i18n } = useTranslation();
-  const { id } = useLocalSearchParams<{ id: string }>();
+  // `ref` arrives when the screen was opened from a shared link.
+  const { id, ref } = useLocalSearchParams<{ id: string; ref?: string }>();
   const userId = useSession().session?.user.id;
-  const { data: e, failed, reload } = useEvent(id);
+  const { data: e, failed, offline, reload } = useEvent(id);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
   const [confirming, setConfirming] = useState<'join' | 'leave' | 'cancel'>();
@@ -30,7 +33,7 @@ export default function EventDetailScreen() {
     return (
       <FormScreen title={t('events.detailTitle')}>
         {failed ? (
-          <Button variant="secondary" label={t('profile.retry')} onPress={reload} />
+          <LoadError offline={offline} onRetry={reload} />
         ) : (
           <ActivityIndicator color={palette.primary} />
         )}
@@ -49,8 +52,8 @@ export default function EventDetailScreen() {
     try {
       await action();
       await reload();
-    } catch {
-      setError(t('events.errors.generic'));
+    } catch (e) {
+      setError(isNetworkError(e) ? t('errors.network') : t('events.errors.generic'));
     } finally {
       setBusy(false);
     }
@@ -144,7 +147,7 @@ export default function EventDetailScreen() {
             <SwipeButton
               label={t('events.swipeToJoin')}
               loading={busy}
-              onComplete={() => run(() => joinEvent(e.id))}
+              onComplete={() => run(() => joinEvent(e.id, ref))}
             />
             <Button
               variant="link"
@@ -193,7 +196,7 @@ export default function EventDetailScreen() {
         }
         onConfirm={() =>
           run(async () => {
-            if (confirming === 'join') await joinEvent(e.id);
+            if (confirming === 'join') await joinEvent(e.id, ref);
             else if (confirming === 'leave') {
               if (userId) await leaveEvent(e.id, userId);
             } else {

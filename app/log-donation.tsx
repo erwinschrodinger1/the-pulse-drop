@@ -7,13 +7,15 @@ import { Pressable, Text, View } from 'react-native';
 import { Button } from '@/components/Button';
 import { FormScreen } from '@/components/FormScreen';
 import { TextField } from '@/components/TextField';
+import { isNetworkError } from '@/lib/errors';
 import {
   COOLDOWN_DAYS,
   type DonationPlace,
   donationPlaces,
   logDonation,
 } from '@/lib/donations';
-import { toIsoDate } from '@/lib/profile';
+import { CREDIT_AMOUNTS } from '@/lib/credits';
+import { toIsoDate, useProfile } from '@/lib/profile';
 
 // Opened plain from Home/My donations, or prefilled from an accepted request ("I donated").
 export default function LogDonationScreen() {
@@ -33,6 +35,17 @@ export default function LogDonationScreen() {
   const [nameError, setNameError] = useState<string>();
   const [formError, setFormError] = useState<string>();
   const [saving, setSaving] = useState(false);
+
+  // Credits this donation should earn: none within 90 days of the last one (the database
+  // decides; this only labels the button). A request's bonus comes from the family confirming.
+  const { profile } = useProfile();
+  const last = profile?.last_donated_at
+    ? new Date(`${profile.last_donated_at}T00:00:00`)
+    : null;
+  const earns =
+    !last || Math.abs(date.getTime() - last.getTime()) >= 90 * 86_400_000
+      ? CREDIT_AMOUNTS.donation
+      : 0;
 
   const lang = i18n.language;
   const nextEligible = new Date(date);
@@ -56,7 +69,9 @@ export default function LogDonationScreen() {
     } catch (error) {
       const duplicate = (error as { code?: string }).code === '23505';
       setFormError(
-        t(duplicate ? 'logDonation.errors.duplicate' : 'logDonation.errors.save'),
+        isNetworkError(error)
+          ? t('errors.network')
+          : t(duplicate ? 'logDonation.errors.duplicate' : 'logDonation.errors.save'),
       );
       setSaving(false);
     }
@@ -147,7 +162,15 @@ export default function LogDonationScreen() {
         </View>
       </View>
 
-      <Button label={t('logDonation.save')} onPress={save} loading={saving} />
+      <Button
+        label={
+          earns
+            ? t('logDonation.saveWithCredits', { count: earns })
+            : t('logDonation.save')
+        }
+        onPress={save}
+        loading={saving}
+      />
     </FormScreen>
   );
 }

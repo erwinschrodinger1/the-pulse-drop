@@ -4,28 +4,23 @@ import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { LoadError } from '@/components/LoadError';
 import { Avatar } from '@/components/Avatar';
 import { Badge } from '@/components/Badge';
-import { Button } from '@/components/Button';
 import { ListGroup, ListRow } from '@/components/ListRow';
 import { palette } from '@/constants/theme';
 import { avatarUrl, useProfile } from '@/lib/profile';
 
 export default function ProfileScreen() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { top } = useSafeAreaInsets();
-  const { profile, failed, reload } = useProfile();
+  const { profile, failed, offline, reload } = useProfile();
 
   if (!profile) {
     return (
       <View className="flex-1 items-center justify-center gap-3 bg-bg px-5">
         {failed ? (
-          <>
-            <Text className="font-body text-base text-muted">
-              {t('profile.loadFailed')}
-            </Text>
-            <Button variant="secondary" label={t('profile.retry')} onPress={reload} />
-          </>
+          <LoadError offline={offline} onRetry={reload} />
         ) : (
           <ActivityIndicator color={palette.primary} />
         )}
@@ -79,6 +74,12 @@ export default function ProfileScreen() {
           value={t(`profile.kyc.${profile.kyc_status}`)}
           onPress={() => router.push('/verification')}
         />
+        <ListRow
+          label={t('credits.title')}
+          value={(profile.credit_balance ?? 0).toLocaleString(i18n.language)}
+          onPress={() => router.push('/credits')}
+        />
+        <ListRow label={t('rewards.title')} onPress={() => router.push('/rewards')} />
         <ListRow label={t('profile.settings')} onPress={() => router.push('/settings')} />
       </ListGroup>
     </ScrollView>

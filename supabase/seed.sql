@@ -88,3 +88,14 @@ from (values
 
 insert into public.event_attendees (event_id, user_id)
 select id, 'd0000000-0000-4000-8000-000000000001' from public.events where title = 'Thamel Youth Club Blood Camp';
+
+-- Placeholder partner offers to exchange credits for (real partners replace these).
+insert into public.offers (partner, title, description, terms, category, cost, stock) values
+  ('Partner pharmacy', '15% off medicines', 'A discount on your next pharmacy bill.',
+    'One use. Not valid with other offers. Show the code at the counter.', 'pharmacy', 150, null),
+  ('Partner lab', '20% off a blood test package', 'Complete blood count, sugar and cholesterol.',
+    'Book ahead and show the code at the lab.', 'lab', 300, null),
+  ('Partner clinic', 'Free basic health check-up', 'Blood pressure, BMI, sugar and a doctor''s consultation.',
+    'Limited spots each month.', 'health_check', 600, 50),
+  ('Partner insurer', '10% off a health insurance premium', 'For a new policy or a renewal.',
+    'Applies to the first year''s premium. Subject to the insurer''s terms.', 'insurance', 1000, null);
