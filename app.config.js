@@ -1,4 +1,4 @@
-// Extends app.json: shared request links (EXPO_PUBLIC_SHARE_URL) open in the app.
+// Extends app.json: shared request and event links (EXPO_PUBLIC_SHARE_URL) open in the app.
 // shortcut: no autoVerify, Android asks which app opens the link; add verification once the domain serves assetlinks.json.
 module.exports = ({ config }) => {
   const host = new URL(process.env.EXPO_PUBLIC_SHARE_URL ?? 'https://thepulsedrop.com')
@@ -10,7 +10,10 @@ module.exports = ({ config }) => {
       intentFilters: [
         {
           action: 'VIEW',
-          data: [{ scheme: 'https', host, pathPrefix: '/request' }],
+          data: [
+            { scheme: 'https', host, pathPrefix: '/request' },
+            { scheme: 'https', host, pathPrefix: '/event' },
+          ],
           category: ['BROWSABLE', 'DEFAULT'],
         },
       ],

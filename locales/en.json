@@ -2,7 +2,6 @@
   "common": {
     "appName": "the pulse drop",
     "tagline": "a drop of blood, a pulse of life",
-    "comingSoon": "Coming soon",
     "back": "Back",
     "or": "or",
     "close": "Close",
@@ -288,7 +287,10 @@
     "empty": "No donations logged yet.",
     "delete": "Delete donation",
     "deleteConfirm": "Delete this donation from your history?",
-    "deleteFailed": "Couldn't delete the donation. Try again."
+    "deleteFailed": "Couldn't delete the donation. Try again.",
+    "drives": "Drives you're going to",
+    "hosting": "Drives you're hosting",
+    "hosted": "Drives you hosted"
   },
   "logDonation": {
     "title": "Log a donation",
@@ -337,5 +339,74 @@
     "adjustPin": "Adjust pin",
     "usePin": "Use this location",
     "pinTitle": "Move the map so the pin sits on the hospital."
+  },
+  "events": {
+    "title": "Events",
+    "detailTitle": "Event",
+    "subtitle": "Blood drives within {{km}} km",
+    "host": "Host a drive",
+    "going": "Going",
+    "imGoing": "I'm going",
+    "leave": "✓ Going · tap to leave",
+    "goingCount_one": "{{count}} going",
+    "goingCount_other": "{{count}} going",
+    "goingGoal_one": "{{count}} going · goal {{goal}}",
+    "goingGoal_other": "{{count}} going · goal {{goal}}",
+    "empty": "No blood drives near you yet. Host one!",
+    "needHome": "Set your home location to see drives near you.",
+    "about": "About",
+    "share": "Share drive",
+    "cancel": "Cancel drive",
+    "cancelConfirm": "Cancel this drive? People who joined will no longer see it.",
+    "ended": "This drive has ended.",
+    "status": {
+      "pending": "Waiting for review",
+      "approved": "Live",
+      "rejected": "Taken down",
+      "cancelled": "Cancelled"
+    },
+    "errors": {
+      "generic": "Something went wrong. Try again."
+    },
+    "joinConfirm": "Join this blood drive?",
+    "leaveConfirm": "Leave this blood drive?",
+    "leaveAction": "I can't go",
+    "swipeToJoin": "Swipe if you're going",
+    "tapToJoin": "Or tap to join",
+    "edit": "Edit drive",
+    "endedShort": "Ended",
+    "thisWeek": "This week",
+    "subtitleAll": "Every upcoming drive, nearest to you first.",
+    "happeningNow": "Happening now"
+  },
+  "newEvent": {
+    "title": "Host a blood drive",
+    "addBanner": "Add a banner",
+    "bannerHint": "Optional. Wide image, 16:9; your poster works.",
+    "name": "Event name",
+    "namePlaceholder": "Rotaract Blood Drive",
+    "when": "Date and time",
+    "venue": "Venue",
+    "venuePlaceholder": "Basantapur Durbar Square",
+    "pinHint": "Tap the map to place the pin on the venue.",
+    "goal": "Donor goal",
+    "goalHint": "Optional. Shown as progress.",
+    "about": "About",
+    "aboutPlaceholder": "Who's organising, what to bring, parking…",
+    "submit": "Publish drive",
+    "submitHint": "Donors within {{km}} km see it right away.",
+    "needVerified": "Only verified people can host a blood drive. Verify your identity first; it usually takes a day.",
+    "errors": {
+      "title": "Enter the event name.",
+      "past": "Pick a time in the future.",
+      "endBeforeStart": "The end time must be after the start.",
+      "venue": "Enter the venue.",
+      "goal": "Enter a number between 1 and 10,000.",
+      "banner": "Couldn't use that image. Try another.",
+      "save": "Couldn't publish the drive. Try again.",
+      "update": "Couldn't save your changes. The drive may have ended."
+    },
+    "editTitle": "Edit blood drive",
+    "saveChanges": "Save changes"
   }
 }

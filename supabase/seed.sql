@@ -69,3 +69,22 @@ from (values
   (3, 'Ram Bahadur Thapa', 'B-', 3, interval '4 days', 'Patan Hospital', 'Lagankhel, Lalitpur', 85.3188, 27.6683, 'planned', 'approved'),
   (4, 'Gita Shrestha', 'AB+', 1, interval '2 days', 'Teaching Hospital', 'Maharajgunj, Kathmandu', 85.3330, 27.7360, 'urgent', 'approved')
 ) as r (n, patient, grp, units, due, hospital, address, lng, lat, urgency, status);
+
+-- Blood drives hosted by the dev family; the dev donor is going to the first.
+insert into public.events (host_id, title, about, starts_at, ends_at, venue, venue_address, venue_location, goal)
+select 'd0000000-0000-4000-8000-000000000002', title, about,
+  -- Day starts in Nepal time so "10 AM" means 10 AM there.
+  (date_trunc('day', now() at time zone 'Asia/Kathmandu') + start_in) at time zone 'Asia/Kathmandu',
+  (date_trunc('day', now() at time zone 'Asia/Kathmandu') + start_in + duration) at time zone 'Asia/Kathmandu',
+  venue, address, extensions.st_setsrid(extensions.st_makepoint(lng, lat), 4326)::extensions.geography, goal
+from (values
+  ('Thamel Youth Club Blood Camp', 'Organised by Thamel Youth Club. Eat well and bring an ID.',
+    interval '3 days 10 hours', interval '6 hours', 'Basantapur Durbar Square', 'Basantapur, Kathmandu', 85.3070, 27.7042, 100),
+  ('KU Student Blood Camp', 'Kathmandu University students host their yearly camp.',
+    interval '11 days 9 hours', interval '5 hours', 'Main Hall, Kathmandu University', 'Dhulikhel, Kavre', 85.5385, 27.6195, 60),
+  ('Patan Winter Blood Drive', 'Give before the winter shortages.',
+    interval '17 days 10 hours', interval '5 hours', 'Patan Community Hall', 'Lalitpur', 85.3240, 27.6710, 80)
+) as e (title, about, start_in, duration, venue, address, lng, lat, goal);
+
+insert into public.event_attendees (event_id, user_id)
+select id, 'd0000000-0000-4000-8000-000000000001' from public.events where title = 'Thamel Youth Club Blood Camp';

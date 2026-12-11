@@ -7,9 +7,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/Button';
 import { ConfirmSheet } from '@/components/ConfirmSheet';
+import { EventCard } from '@/components/EventCard';
 import { RequestCard } from '@/components/RequestCard';
 import { palette } from '@/constants/theme';
 import { deleteDonation, type Donation, useDonationHistory } from '@/lib/donations';
+import { useGoingEvents, useHostedHistory } from '@/lib/events';
 import { toIsoDate } from '@/lib/profile';
 import type { BloodRequest } from '@/lib/requests';
 
@@ -17,6 +19,8 @@ export default function DonationsScreen() {
   const { t, i18n } = useTranslation();
   const { top } = useSafeAreaInsets();
   const { data, failed, reload } = useDonationHistory();
+  const going = useGoingEvents();
+  const hosted = useHostedHistory();
   const [removing, setRemoving] = useState<Donation>();
   const [error, setError] = useState<string>();
 
@@ -41,6 +45,11 @@ export default function DonationsScreen() {
   }
 
   const now = new Date();
+  const isOpen = (e: { status: string; ends_at: string }) =>
+    (e.status === 'pending' || e.status === 'approved') && new Date(e.ends_at) > now;
+  // Hosted drives arrive newest first; the ones still to come read better soonest first.
+  const hosting = (hosted.data ?? []).filter(isOpen).reverse();
+  const hostedPast = (hosted.data ?? []).filter((e) => !isOpen(e));
   const loggedRequests = new Set(data.donations.map((d) => d.request_id));
   const upcoming = data.accepted.filter(
     (r) => r.status === 'approved' && new Date(r.needed_by) > now,
@@ -68,6 +77,30 @@ export default function DonationsScreen() {
         <Section title={t('donations.upcoming')}>
           {upcoming.map((r) => (
             <RequestCard key={r.id} request={r} />
+          ))}
+        </Section>
+      ) : null}
+
+      {going.data?.length ? (
+        <Section title={t('donations.drives')}>
+          {going.data.map((e) => (
+            <EventCard key={e.id} event={e} />
+          ))}
+        </Section>
+      ) : null}
+
+      {hosting.length ? (
+        <Section title={t('donations.hosting')}>
+          {hosting.map((e) => (
+            <EventCard
+              key={e.id}
+              event={e}
+              status={
+                e.status === 'approved' && new Date(e.starts_at) <= now
+                  ? t('events.happeningNow')
+                  : t(`events.status.${e.status}`)
+              }
+            />
           ))}
         </Section>
       ) : null}
@@ -126,6 +159,22 @@ export default function DonationsScreen() {
           <Text className="font-body text-base text-muted">{t('donations.empty')}</Text>
         )}
       </Section>
+
+      {hostedPast.length ? (
+        <Section title={t('donations.hosted')}>
+          {hostedPast.map((e) => (
+            <EventCard
+              key={e.id}
+              event={e}
+              status={
+                e.status === 'approved'
+                  ? t('events.endedShort')
+                  : t(`events.status.${e.status}`)
+              }
+            />
+          ))}
+        </Section>
+      ) : null}
 
       <ConfirmSheet
         visible={!!removing}

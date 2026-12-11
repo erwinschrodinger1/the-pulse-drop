@@ -147,6 +147,101 @@ export type Database = {
           },
         ];
       };
+      event_attendees: {
+        Row: {
+          created_at: string;
+          event_id: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          event_id: string;
+          user_id?: string;
+        };
+        Update: {
+          created_at?: string;
+          event_id?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'event_attendees_event_id_fkey';
+            columns: ['event_id'];
+            isOneToOne: false;
+            referencedRelation: 'events';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'event_attendees_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      events: {
+        Row: {
+          about: string | null;
+          banner_path: string | null;
+          created_at: string;
+          ends_at: string;
+          goal: number | null;
+          host_id: string;
+          id: string;
+          starts_at: string;
+          status: Database['public']['Enums']['request_status'];
+          title: string;
+          venue: string;
+          venue_address: string | null;
+          venue_location: unknown;
+          going: boolean | null;
+          going_count: number | null;
+          km_away: number | null;
+          venue_point: Json | null;
+        };
+        ComputedFields: 'going' | 'going_count' | 'km_away' | 'venue_point';
+        Insert: {
+          about?: string | null;
+          banner_path?: string | null;
+          created_at?: string;
+          ends_at: string;
+          goal?: number | null;
+          host_id?: string;
+          id?: string;
+          starts_at: string;
+          status?: Database['public']['Enums']['request_status'];
+          title: string;
+          venue: string;
+          venue_address?: string | null;
+          venue_location: unknown;
+        };
+        Update: {
+          about?: string | null;
+          banner_path?: string | null;
+          created_at?: string;
+          ends_at?: string;
+          goal?: number | null;
+          host_id?: string;
+          id?: string;
+          starts_at?: string;
+          status?: Database['public']['Enums']['request_status'];
+          title?: string;
+          venue?: string;
+          venue_address?: string | null;
+          venue_location?: unknown;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'events_host_id_fkey';
+            columns: ['host_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       profiles: {
         Row: {
           available: boolean;
@@ -206,6 +301,62 @@ export type Database = {
           weight_kg?: number | null;
         };
         Relationships: [];
+      };
+      reports: {
+        Row: {
+          created_at: string;
+          details: string | null;
+          event_id: string | null;
+          id: string;
+          reason: Database['public']['Enums']['report_reason'];
+          reporter_id: string;
+          request_id: string | null;
+          reviewed_at: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          details?: string | null;
+          event_id?: string | null;
+          id?: string;
+          reason: Database['public']['Enums']['report_reason'];
+          reporter_id?: string;
+          request_id?: string | null;
+          reviewed_at?: string | null;
+        };
+        Update: {
+          created_at?: string;
+          details?: string | null;
+          event_id?: string | null;
+          id?: string;
+          reason?: Database['public']['Enums']['report_reason'];
+          reporter_id?: string;
+          request_id?: string | null;
+          reviewed_at?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'reports_event_id_fkey';
+            columns: ['event_id'];
+            isOneToOne: false;
+            referencedRelation: 'events';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'reports_reporter_id_fkey';
+            columns: ['reporter_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'reports_request_id_fkey';
+            columns: ['request_id'];
+            isOneToOne: false;
+            referencedRelation: 'blood_requests';
+            referencedColumns: ['id'];
+          },
+        ];
       };
       request_donors: {
         Row: {
@@ -276,6 +427,7 @@ export type Database = {
         };
         Returns: boolean;
       };
+      cancel_event: { Args: { event: string }; Returns: undefined };
       cancel_request: { Args: { request: string }; Returns: undefined };
       compatible: {
         Args: {
@@ -313,6 +465,48 @@ export type Database = {
         };
         Returns: string[];
       };
+      events_by_distance: {
+        Args: { lat?: number; lng?: number };
+        Returns: {
+          about: string | null;
+          banner_path: string | null;
+          created_at: string;
+          ends_at: string;
+          goal: number | null;
+          host_id: string;
+          id: string;
+          starts_at: string;
+          status: Database['public']['Enums']['request_status'];
+          title: string;
+          venue: string;
+          venue_address: string | null;
+          venue_location: unknown;
+        }[];
+        SetofOptions: {
+          from: '*';
+          to: 'events';
+          isOneToOne: false;
+          isSetofReturn: true;
+        };
+      };
+      going: {
+        Args: {
+          e: Omit<
+            Database['public']['Tables']['events']['Row'],
+            Database['public']['Tables']['events']['ComputedFields']
+          >;
+        };
+        Returns: boolean;
+      };
+      going_count: {
+        Args: {
+          e: Omit<
+            Database['public']['Tables']['events']['Row'],
+            Database['public']['Tables']['events']['ComputedFields']
+          >;
+        };
+        Returns: number;
+      };
       hospital_point: {
         Args: {
           r: Omit<
@@ -323,6 +517,39 @@ export type Database = {
         Returns: Json;
       };
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
+      km_away: {
+        Args: {
+          e: Omit<
+            Database['public']['Tables']['events']['Row'],
+            Database['public']['Tables']['events']['ComputedFields']
+          >;
+        };
+        Returns: number;
+      };
+      nearby_events: {
+        Args: { radius_km: number };
+        Returns: {
+          about: string | null;
+          banner_path: string | null;
+          created_at: string;
+          ends_at: string;
+          goal: number | null;
+          host_id: string;
+          id: string;
+          starts_at: string;
+          status: Database['public']['Enums']['request_status'];
+          title: string;
+          venue: string;
+          venue_address: string | null;
+          venue_location: unknown;
+        }[];
+        SetofOptions: {
+          from: '*';
+          to: 'events';
+          isOneToOne: false;
+          isSetofReturn: true;
+        };
+      };
       nearby_requests: {
         Args: { radius_km: number };
         Returns: {
@@ -393,11 +620,21 @@ export type Database = {
         Args: Record<PropertyKey, never>;
         Returns: Database['public']['Enums']['kyc_status'];
       };
+      venue_point: {
+        Args: {
+          e: Omit<
+            Database['public']['Tables']['events']['Row'],
+            Database['public']['Tables']['events']['ComputedFields']
+          >;
+        };
+        Returns: Json;
+      };
     };
     Enums: {
       blood_group: 'A+' | 'A-' | 'B+' | 'B-' | 'AB+' | 'AB-' | 'O+' | 'O-';
       donation_place: 'hospital' | 'blood_drive' | 'blood_bank';
       kyc_status: 'unverified' | 'pending' | 'verified' | 'rejected';
+      report_reason: 'spam' | 'fake' | 'inappropriate' | 'other';
       request_status: 'pending' | 'approved' | 'rejected' | 'cancelled';
       request_urgency: 'critical' | 'urgent' | 'planned';
     };
@@ -523,6 +760,7 @@ export const Constants = {
       blood_group: ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'],
       donation_place: ['hospital', 'blood_drive', 'blood_bank'],
       kyc_status: ['unverified', 'pending', 'verified', 'rejected'],
+      report_reason: ['spam', 'fake', 'inappropriate', 'other'],
       request_status: ['pending', 'approved', 'rejected', 'cancelled'],
       request_urgency: ['critical', 'urgent', 'planned'],
     },
