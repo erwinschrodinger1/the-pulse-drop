@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(21);
+select plan(26);
 
 -- Compatibility: the standard red-cell chart has 27 compatible donor/patient pairs.
 select is(
@@ -32,7 +32,10 @@ create function pg_temp.post() returns void language sql as $$
   values ('Patient', 'A+', 1, now() + interval '1 day', 'Bir Hospital',
     'SRID=4326;POINT(85.31 27.70)', 'critical', 'aaaaaaaa-0000-0000-0000-000000000001/req.jpg');
 $$;
-create function pg_temp.rid() returns uuid language sql as $$ select id from public.blood_requests where requester_id = 'aaaaaaaa-0000-0000-0000-000000000001' $$;
+create function pg_temp.rid() returns uuid language sql as $$
+  select id from public.blood_requests
+  where requester_id = 'aaaaaaaa-0000-0000-0000-000000000001' and hospital_name = 'Bir Hospital'
+$$;
 
 set local role authenticated;
 set local request.jwt.claims = '{"sub": "aaaaaaaa-0000-0000-0000-000000000001", "role": "authenticated"}';
@@ -92,6 +95,25 @@ select is(
   (select hospital_name from public.requests_by_distance(85.31, 27.70)
    where requester_id = 'aaaaaaaa-0000-0000-0000-000000000001' limit 1),
   'Bir Hospital', 'with a point, the nearest to that point comes first');
+reset role;
+
+-- Follow-up by the family: edit, units floor, close as fulfilled.
+set local role authenticated;
+set local request.jwt.claims = '{"sub": "aaaaaaaa-0000-0000-0000-000000000002", "role": "authenticated"}';
+select public.accept_request(pg_temp.rid());
+set local request.jwt.claims = '{"sub": "aaaaaaaa-0000-0000-0000-000000000001", "role": "authenticated"}';
+select lives_ok($$update public.blood_requests set patient_name = 'Edited', urgency = 'planned' where id = pg_temp.rid()$$,
+  'the family can edit a live request');
+select throws_ok($$update public.blood_requests set units = 0 where id = pg_temp.rid()$$, null, null,
+  'units cannot drop below the donors who accepted');
+select throws_ok($$update public.blood_requests set blood_group = 'B+' where id = pg_temp.rid()$$, '42501', null,
+  'the blood group cannot be changed');
+select public.close_request(pg_temp.rid());
+select is((select status from public.blood_requests where id = pg_temp.rid()), 'fulfilled'::public.request_status,
+  'the family can close the request as fulfilled');
+set local request.jwt.claims = '{"sub": "aaaaaaaa-0000-0000-0000-000000000003", "role": "authenticated"}';
+select is((select count(*)::int from public.requests_by_distance() where hospital_name = 'Bir Hospital' and requester_id = 'aaaaaaaa-0000-0000-0000-000000000001'),
+  0, 'a fulfilled request leaves the lists');
 reset role;
 
 select * from finish();

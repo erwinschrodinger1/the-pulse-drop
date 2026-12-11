@@ -1,8 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import * as ImagePicker from 'expo-image-picker';
-import { router } from 'expo-router';
-import { useState } from 'react';
+import { router, useLocalSearchParams } from 'expo-router';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Image, Pressable, Text, View } from 'react-native';
 
@@ -12,8 +12,15 @@ import { FormScreen } from '@/components/FormScreen';
 import { type LngLat, PinField } from '@/components/PinField';
 import { TextField } from '@/components/TextField';
 import { palette } from '@/constants/theme';
+import { isNetworkError } from '@/lib/errors';
 import { type BloodGroup, useProfile } from '@/lib/profile';
-import { createRequest, type Urgency, urgencies } from '@/lib/requests';
+import {
+  createRequest,
+  updateRequest,
+  type Urgency,
+  urgencies,
+  useRequest,
+} from '@/lib/requests';
 
 // Default deadline: six hours from now, on the hour.
 const defaultNeededBy = () => {
@@ -39,10 +46,29 @@ export default function NewRequestScreen() {
   const [errors, setErrors] = useState<Record<string, string | undefined>>({});
   const [formError, setFormError] = useState<string>();
   const [saving, setSaving] = useState(false);
+  // With an id this screen edits that request instead of posting a new one.
+  const { id } = useLocalSearchParams<{ id?: string }>();
+  const existing = useRequest(id).data?.request;
+  const [loaded, setLoaded] = useState(!id);
 
-  if (!profile) {
+  // Fill the form once; later focus refreshes must not overwrite edits in progress.
+  useEffect(() => {
+    if (!existing || loaded) return;
+    setPatientName(existing.patient_name);
+    setBloodGroup(existing.blood_group);
+    setUnits(existing.units);
+    setNeededBy(new Date(existing.needed_by));
+    setHospitalName(existing.hospital_name);
+    setAddress(existing.hospital_address);
+    setPin([existing.hospital_point.lng, existing.hospital_point.lat]);
+    setUrgency(existing.urgency);
+    setLoaded(true);
+  }, [existing, loaded]);
+  const screenTitle = t(id ? 'newRequest.editTitle' : 'newRequest.title');
+
+  if (!profile || !loaded) {
     return (
-      <FormScreen title={t('newRequest.title')}>
+      <FormScreen title={screenTitle}>
         <ActivityIndicator color={palette.primary} />
       </FormScreen>
     );
@@ -63,9 +89,9 @@ export default function NewRequestScreen() {
             to: '/edit-profile' as const,
           }
         : null;
-  if (blocker) {
+  if (blocker && !existing) {
     return (
-      <FormScreen title={t('newRequest.title')}>
+      <FormScreen title={screenTitle}>
         <View className="gap-3 rounded-3xl bg-peri p-4">
           <Text className="font-body text-base text-ink">{blocker.text}</Text>
           <Button label={blocker.action} onPress={() => router.replace(blocker.to)} />
@@ -92,31 +118,40 @@ export default function NewRequestScreen() {
       bloodGroup: bloodGroup ? undefined : t('newRequest.errors.bloodGroup'),
       neededBy: neededBy > new Date() ? undefined : t('newRequest.errors.neededBy'),
       hospitalName: hospitalName.trim() ? undefined : t('newRequest.errors.hospitalName'),
-      photo: photo ? undefined : t('newRequest.errors.photo'),
+      photo: photo || existing ? undefined : t('newRequest.errors.photo'),
     };
     setErrors(next);
-    if (Object.values(next).some(Boolean) || !bloodGroup || !photo || !pin) return;
+    if (Object.values(next).some(Boolean) || !bloodGroup || !pin) return;
 
     setSaving(true);
     setFormError(undefined);
     try {
-      await createRequest(
-        profile.id,
-        {
-          patient_name: patientName.trim(),
-          blood_group: bloodGroup,
-          units,
-          needed_by: neededBy.toISOString(),
-          hospital_name: hospitalName.trim(),
-          hospital_address: address,
-          hospital_location: `SRID=4326;POINT(${pin[0]} ${pin[1]})`,
-          urgency,
-        },
-        photo,
-      );
+      const details = {
+        patient_name: patientName.trim(),
+        units,
+        needed_by: neededBy.toISOString(),
+        hospital_name: hospitalName.trim(),
+        hospital_address: address,
+        hospital_location: `SRID=4326;POINT(${pin[0]} ${pin[1]})`,
+        urgency,
+      };
+      if (existing) await updateRequest(existing.id, details);
+      else if (photo)
+        await createRequest(profile.id, { ...details, blood_group: bloodGroup }, photo);
       router.back();
-    } catch {
-      setFormError(t('newRequest.errors.save'));
+    } catch (e) {
+      const hint = (e as { hint?: string }).hint;
+      setFormError(
+        t(
+          isNetworkError(e)
+            ? 'errors.network'
+            : hint === 'units_below_donors'
+              ? 'newRequest.errors.unitsBelowDonors'
+              : existing
+                ? 'newRequest.errors.update'
+                : 'newRequest.errors.save',
+        ),
+      );
       setSaving(false);
     }
   };
@@ -125,7 +160,7 @@ export default function NewRequestScreen() {
   const fieldBox = 'h-12 justify-center rounded-xl border bg-surface px-4';
 
   return (
-    <FormScreen title={t('newRequest.title')} error={formError}>
+    <FormScreen title={screenTitle} error={formError}>
       <View className="gap-1.5">
         <TextField
           label={t('newRequest.patientName')}
@@ -143,7 +178,11 @@ export default function NewRequestScreen() {
         <Text className="font-body-semibold text-sm text-muted">
           {t('newRequest.bloodGroup')}
         </Text>
-        <BloodGroupPicker value={bloodGroup} onChange={setBloodGroup} />
+        <BloodGroupPicker
+          value={bloodGroup}
+          onChange={setBloodGroup}
+          disabled={!!existing}
+        />
         {errors.bloodGroup ? (
           <Text className="font-body text-sm text-coral">{errors.bloodGroup}</Text>
         ) : null}
@@ -259,35 +298,45 @@ export default function NewRequestScreen() {
         </View>
       </View>
 
-      <View className="gap-1.5">
-        <Text className="font-body-semibold text-sm text-muted">
-          {t('newRequest.requisition')}
-        </Text>
-        <Pressable
-          accessibilityRole="button"
-          onPress={takePhoto}
-          className={`h-32 items-center justify-center overflow-hidden rounded-2xl border border-dashed bg-surface ${errors.photo ? 'border-coral' : 'border-line'}`}
-        >
-          {photo ? (
-            <Image source={{ uri: photo }} className="h-full w-full" resizeMode="cover" />
-          ) : (
-            <View className="items-center gap-1">
-              <Ionicons name="camera-outline" size={28} color={palette.muted} />
-              <Text className="font-body-semibold text-sm text-ink">
-                {t('newRequest.takePhoto')}
-              </Text>
-            </View>
-          )}
-        </Pressable>
-        <Text
-          className={`font-body text-xs ${errors.photo ? 'text-coral' : 'text-muted'}`}
-        >
-          {errors.photo ?? t('newRequest.requisitionHint')}
-        </Text>
-      </View>
+      {existing ? null : (
+        <View className="gap-1.5">
+          <Text className="font-body-semibold text-sm text-muted">
+            {t('newRequest.requisition')}
+          </Text>
+          <Pressable
+            accessibilityRole="button"
+            onPress={takePhoto}
+            className={`h-32 items-center justify-center overflow-hidden rounded-2xl border border-dashed bg-surface ${errors.photo ? 'border-coral' : 'border-line'}`}
+          >
+            {photo ? (
+              <Image
+                source={{ uri: photo }}
+                className="h-full w-full"
+                resizeMode="cover"
+              />
+            ) : (
+              <View className="items-center gap-1">
+                <Ionicons name="camera-outline" size={28} color={palette.muted} />
+                <Text className="font-body-semibold text-sm text-ink">
+                  {t('newRequest.takePhoto')}
+                </Text>
+              </View>
+            )}
+          </Pressable>
+          <Text
+            className={`font-body text-xs ${errors.photo ? 'text-coral' : 'text-muted'}`}
+          >
+            {errors.photo ?? t('newRequest.requisitionHint')}
+          </Text>
+        </View>
+      )}
 
       <View className="gap-2">
-        <Button label={t('newRequest.submit')} onPress={submit} loading={saving} />
+        <Button
+          label={t(existing ? 'newRequest.saveChanges' : 'newRequest.submit')}
+          onPress={submit}
+          loading={saving}
+        />
         <Text className="text-center font-body text-xs text-muted">
           {t('newRequest.submitHint')}
         </Text>

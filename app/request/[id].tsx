@@ -14,6 +14,7 @@ import {
   View,
 } from 'react-native';
 
+import { LoadError } from '@/components/LoadError';
 import { Badge } from '@/components/Badge';
 import { Button } from '@/components/Button';
 import { ConfirmSheet } from '@/components/ConfirmSheet';
@@ -22,10 +23,13 @@ import { ReportButton } from '@/components/ReportButton';
 import { GroupBlob, UrgencyBadge } from '@/components/RequestCard';
 import { SwipeButton } from '@/components/SwipeButton';
 import { palette } from '@/constants/theme';
+import { isNetworkError } from '@/lib/errors';
 import { formatDate, useProfile } from '@/lib/profile';
 import {
   acceptRequest,
   cancelRequest,
+  closeRequest,
+  confirmDonation,
   type Contact,
   MAP_STYLE,
   neededByLabel,
@@ -39,7 +43,7 @@ export default function RequestDetailScreen() {
   const { t, i18n } = useTranslation();
   // `ref` arrives when the screen was opened from a shared link.
   const { id, ref } = useLocalSearchParams<{ id: string; ref?: string }>();
-  const { data, failed, reload } = useRequest(id);
+  const { data, failed, offline, reload } = useRequest(id);
   const { profile } = useProfile();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
@@ -55,7 +59,7 @@ export default function RequestDetailScreen() {
     return (
       <FormScreen title={t('requestDetail.title')}>
         {failed ? (
-          <Button variant="secondary" label={t('profile.retry')} onPress={reload} />
+          <LoadError offline={offline} onRetry={reload} />
         ) : (
           <ActivityIndicator color={palette.primary} />
         )}
@@ -78,9 +82,11 @@ export default function RequestDetailScreen() {
     } catch (e) {
       const hint = (e as { hint?: string }).hint;
       setError(
-        t(`requestDetail.errors.${hint}`, {
-          defaultValue: t('requestDetail.errors.generic'),
-        }),
+        isNetworkError(e)
+          ? t('errors.network')
+          : t(`requestDetail.errors.${hint}`, {
+              defaultValue: t('requestDetail.errors.generic'),
+            }),
       );
     } finally {
       setBusy(false);
@@ -90,8 +96,10 @@ export default function RequestDetailScreen() {
   const openRequisition = async () => {
     try {
       setRequisition(await requisitionUrl(r.requisition_path));
-    } catch {
-      setError(t('requestDetail.errors.generic'));
+    } catch (e) {
+      setError(
+        isNetworkError(e) ? t('errors.network') : t('requestDetail.errors.generic'),
+      );
     }
   };
 
@@ -136,7 +144,7 @@ export default function RequestDetailScreen() {
       <Badge
         size="sm"
         label={t(`requestDetail.status.${r.status}`)}
-        {...(r.status === 'pending' || r.status === 'approved'
+        {...(r.status === 'pending' || r.status === 'approved' || r.status === 'fulfilled'
           ? { bg: 'bg-ok-tint', text: 'text-ok' }
           : { bg: 'bg-peri', text: 'text-muted' })}
       />
@@ -216,11 +224,51 @@ export default function RequestDetailScreen() {
       {mine ? (
         <>
           {contacts.map((c, i) => (
-            <ContactCard key={i} contact={c} label={t('requestDetail.donor')} />
+            <ContactCard
+              key={i}
+              contact={c}
+              label={t('requestDetail.donor')}
+              onConfirm={
+                c.donor_id && !c.confirmed
+                  ? () =>
+                      setAsking({
+                        title: t('requestDetail.confirmDonated', { name: c.name }),
+                        body: t('requestDetail.confirmDonatedBody'),
+                        label: t('requestDetail.markDonated'),
+                        action: () => confirmDonation(r.id, c.donor_id!),
+                      })
+                  : undefined
+              }
+            />
           ))}
+          {r.status === 'approved' ? (
+            <Button
+              label={t('requestDetail.markFulfilled')}
+              loading={busy}
+              onPress={() =>
+                setAsking({
+                  title: t('requestDetail.fulfilledConfirm'),
+                  body: t('requestDetail.fulfilledConfirmBody'),
+                  label: t('requestDetail.markFulfilled'),
+                  action: () => closeRequest(r.id),
+                })
+              }
+            />
+          ) : null}
           {r.status === 'pending' || r.status === 'approved' ? (
             <>
-              <Button label={t('share.requestButton')} onPress={share} />
+              <Button
+                variant="secondary"
+                label={t('requestDetail.edit')}
+                onPress={() =>
+                  router.push({ pathname: '/request/new', params: { id: r.id } })
+                }
+              />
+              <Button
+                variant="secondary"
+                label={t('share.requestButton')}
+                onPress={share}
+              />
               <Button
                 variant="secondary"
                 label={t('requestDetail.cancel')}
@@ -363,10 +411,12 @@ function ContactCard({
   contact,
   label,
   heading,
+  onConfirm,
 }: {
   contact: Contact;
   label: string;
   heading?: string;
+  onConfirm?: () => void;
 }) {
   const { t } = useTranslation();
   const phone = contact.phone;
@@ -384,6 +434,17 @@ function ContactCard({
             <Text className="font-display-bold text-lg text-ink">{phone}</Text>
           ) : null}
         </View>
+        {contact.confirmed ? (
+          <Text className="font-body-bold text-sm text-ok">
+            {t('requestDetail.donated')}
+          </Text>
+        ) : onConfirm ? (
+          <Pressable accessibilityRole="button" onPress={onConfirm} hitSlop={8}>
+            <Text className="font-body-semibold text-sm text-primary">
+              {t('requestDetail.markDonated')} ›
+            </Text>
+          </Pressable>
+        ) : null}
       </View>
       {phone ? (
         <View className="flex-row gap-3">
