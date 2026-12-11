@@ -408,5 +408,26 @@
     },
     "editTitle": "Edit blood drive",
     "saveChanges": "Save changes"
+  },
+  "report": {
+    "open": {
+      "request": "Report this request",
+      "event": "Report this drive"
+    },
+    "title": {
+      "request": "Report this request",
+      "event": "Report this drive"
+    },
+    "hint": "Our team reviews every report. The person won't know who reported it.",
+    "reasons": {
+      "spam": "Spam or advertising",
+      "fake": "Fake or misleading",
+      "inappropriate": "Inappropriate or offensive",
+      "other": "Something else"
+    },
+    "details": "Anything else we should know? (optional)",
+    "send": "Send report",
+    "done": "Reported · thanks, our team will review it",
+    "failed": "Couldn't send the report. Try again."
   }
 }

@@ -9,6 +9,7 @@ import { Button } from '@/components/Button';
 import { ConfirmSheet } from '@/components/ConfirmSheet';
 import { EventBanner, GoingProgress } from '@/components/EventCard';
 import { FormScreen } from '@/components/FormScreen';
+import { ReportButton } from '@/components/ReportButton';
 import { SwipeButton } from '@/components/SwipeButton';
 import { palette } from '@/constants/theme';
 import { useSession } from '@/lib/auth';
@@ -170,6 +171,8 @@ export default function EventDetailScreen() {
           />
         </>
       ) : null}
+
+      {!mine ? <ReportButton target={{ event_id: e.id }} kind="event" /> : null}
 
       <ConfirmSheet
         visible={!!confirming}

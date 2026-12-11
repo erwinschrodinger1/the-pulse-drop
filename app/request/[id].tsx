@@ -17,6 +17,7 @@ import {
 import { Button } from '@/components/Button';
 import { ConfirmSheet } from '@/components/ConfirmSheet';
 import { FormScreen } from '@/components/FormScreen';
+import { ReportButton } from '@/components/ReportButton';
 import { GroupBlob, UrgencyBadge } from '@/components/RequestCard';
 import { SwipeButton } from '@/components/SwipeButton';
 import { palette } from '@/constants/theme';
@@ -311,6 +312,8 @@ export default function RequestDetailScreen() {
           ) : null}
         </>
       )}
+
+      {!mine ? <ReportButton target={{ request_id: r.id }} kind="request" /> : null}
 
       <ConfirmSheet
         visible={!!asking}
