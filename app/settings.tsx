@@ -1,11 +1,12 @@
 import Constants from 'expo-constants';
 import { useTranslation } from 'react-i18next';
-import { Text } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 import { FormScreen } from '@/components/FormScreen';
 import { LanguagePicker } from '@/components/LanguagePicker';
 import { ListGroup, ListRow } from '@/components/ListRow';
 import { supabase } from '@/lib/supabase';
+import { setTextSize, type TextSize, textSizes, useTextSize } from '@/lib/textSize';
 
 export default function SettingsScreen() {
   const { t } = useTranslation();
@@ -13,6 +14,7 @@ export default function SettingsScreen() {
     <FormScreen title={t('settings.title')}>
       <ListGroup>
         <ListRow first label={t('settings.language')} value={<LanguagePicker />} />
+        <ListRow label={t('settings.textSize')} value={<TextSizePicker />} />
       </ListGroup>
       <ListGroup>
         <ListRow
@@ -26,5 +28,36 @@ export default function SettingsScreen() {
         {t('settings.version', { version: Constants.expoConfig?.version ?? '' })}
       </Text>
     </FormScreen>
+  );
+}
+
+// Each option previews its size with an "A"; fixed sizes so the preview itself doesn't scale.
+function TextSizePicker() {
+  const { t } = useTranslation();
+  const current = useTextSize();
+  return (
+    <View accessibilityRole="radiogroup" className="flex-row gap-1.5">
+      {(Object.keys(textSizes) as TextSize[]).map((size, i) => {
+        const selected = size === current;
+        return (
+          <Pressable
+            key={size}
+            accessibilityRole="radio"
+            accessibilityLabel={t(`settings.textSizes.${size}`)}
+            accessibilityState={{ selected }}
+            onPress={() => setTextSize(size)}
+            className={`h-11 w-11 items-center justify-center rounded-xl ${selected ? 'bg-peri' : 'border border-line bg-surface'}`}
+          >
+            <Text
+              allowFontScaling={false}
+              style={{ fontSize: 14 + i * 4 }}
+              className={`font-display-bold ${selected ? 'text-primary' : 'text-ink'}`}
+            >
+              A
+            </Text>
+          </Pressable>
+        );
+      })}
+    </View>
   );
 }

@@ -159,6 +159,12 @@
   "settings": {
     "title": "Settings",
     "language": "Language",
+    "textSize": "Text size",
+    "textSizes": {
+      "default": "Default",
+      "large": "Large",
+      "larger": "Larger"
+    },
     "signOut": "Sign out",
     "version": "Version {{version}}"
   }

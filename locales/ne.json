@@ -159,6 +159,12 @@
   "settings": {
     "title": "सेटिङ",
     "language": "भाषा",
+    "textSize": "अक्षरको आकार",
+    "textSizes": {
+      "default": "सामान्य",
+      "large": "ठूलो",
+      "larger": "झन् ठूलो"
+    },
     "signOut": "साइन आउट",
     "version": "संस्करण {{version}}"
   }

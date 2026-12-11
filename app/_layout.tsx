@@ -10,12 +10,13 @@ import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
 
 import { palette, themeVars } from '@/constants/theme';
 import { SessionProvider, skipAuth, useSession } from '@/lib/auth';
 import { restoreLanguage } from '@/lib/i18n';
+import { restoreTextSize, textSizes, useTextSize } from '@/lib/textSize';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -37,14 +38,18 @@ function RootNavigator() {
     Mukta_600SemiBold,
     Mukta_700Bold,
   });
-  const [languageReady, setLanguageReady] = useState(false);
+  const [settingsReady, setSettingsReady] = useState(false);
+  const textSize = useTextSize();
+  const rootVars = useMemo(() => themeVars(textSizes[textSize]), [textSize]);
 
   useEffect(() => {
-    restoreLanguage().finally(() => setLanguageReady(true));
+    Promise.all([restoreLanguage(), restoreTextSize()]).finally(() =>
+      setSettingsReady(true),
+    );
   }, []);
 
   // A font failure falls back to system fonts rather than blocking the app.
-  const ready = (fontsLoaded || !!fontError) && languageReady && !loading;
+  const ready = (fontsLoaded || !!fontError) && settingsReady && !loading;
 
   useEffect(() => {
     if (ready) SplashScreen.hideAsync();
@@ -53,7 +58,7 @@ function RootNavigator() {
   if (!ready) return null;
 
   return (
-    <View style={themeVars} className="flex-1 bg-bg">
+    <View style={rootVars} className="flex-1 bg-bg">
       <StatusBar style="dark" />
       <Stack
         screenOptions={{

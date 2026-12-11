@@ -1,6 +1,9 @@
 const { palette } = require('./constants/palette.js');
 
 /** @type {import('tailwindcss').Config} */
+// Sizes scale with the text-size setting (--text-scale, set in app/_layout.tsx).
+const s = (px) => `calc(${px}px * var(--text-scale))`;
+
 module.exports = {
   content: ['./app/**/*.{js,ts,tsx}', './components/**/*.{js,ts,tsx}'],
 
@@ -11,13 +14,13 @@ module.exports = {
       colors: Object.fromEntries(Object.keys(palette).map((k) => [k, `var(--${k})`])),
       // One step above Tailwind's defaults for readability.
       fontSize: {
-        xs: ['13px', '18px'],
-        sm: ['15px', '22px'],
-        base: ['17px', '26px'],
-        lg: ['19px', '28px'],
-        xl: ['21px', '30px'],
-        '2xl': ['25px', '32px'],
-        '3xl': ['32px', '38px'],
+        xs: [s(13), s(18)],
+        sm: [s(15), s(22)],
+        base: [s(17), s(26)],
+        lg: [s(19), s(28)],
+        xl: [s(21), s(30)],
+        '2xl': [s(25), s(32)],
+        '3xl': [s(32), s(38)],
       },
       fontFamily: {
         display: ['Manrope_800ExtraBold'],
