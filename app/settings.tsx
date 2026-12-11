@@ -1,4 +1,5 @@
 import Constants from 'expo-constants';
+import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
@@ -15,6 +16,27 @@ export default function SettingsScreen() {
       <ListGroup>
         <ListRow first label={t('settings.language')} value={<LanguagePicker />} />
         <ListRow label={t('settings.textSize')} value={<TextSizePicker />} />
+      </ListGroup>
+      <ListGroup title={t('settings.about')}>
+        <ListRow
+          first
+          label={t('settings.terms')}
+          onPress={() =>
+            router.push({ pathname: '/legal/[doc]', params: { doc: 'terms' } })
+          }
+        />
+        <ListRow
+          label={t('settings.privacy')}
+          onPress={() =>
+            router.push({ pathname: '/legal/[doc]', params: { doc: 'privacy' } })
+          }
+        />
+        <ListRow
+          label={t('settings.howCredits')}
+          onPress={() =>
+            router.push({ pathname: '/legal/[doc]', params: { doc: 'credits' } })
+          }
+        />
       </ListGroup>
       <ListGroup>
         <ListRow
