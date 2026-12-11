@@ -52,6 +52,27 @@ export async function updateProfile(id: string, patch: ProfileUpdate) {
   if (error) throw error;
 }
 
+export const avatarUrl = (path: string | null) =>
+  path ? supabase.storage.from('avatars').getPublicUrl(path).data.publicUrl : undefined;
+
+// Uploads a new photo under a fresh name (so caches never show the old one) and drops the old file.
+export async function uploadAvatar(id: string, oldPath: string | null, uri: string) {
+  const path = `${id}/${Date.now()}.jpg`;
+  const avatars = supabase.storage.from('avatars');
+  const body = await (await fetch(uri)).arrayBuffer();
+  const { error } = await avatars.upload(path, body, { contentType: 'image/jpeg' });
+  if (error) throw error;
+  try {
+    await updateProfile(id, { avatar_path: path });
+  } catch (e) {
+    avatars.remove([path]);
+    throw e;
+  }
+  // Best effort: a leftover old photo only wastes storage.
+  if (oldPath) avatars.remove([oldPath]);
+  return path;
+}
+
 // Whole days from today until an ISO date (YYYY-MM-DD); negative once it has passed.
 export function daysUntil(isoDate: string) {
   const [y, m, d] = isoDate.split('-').map(Number);

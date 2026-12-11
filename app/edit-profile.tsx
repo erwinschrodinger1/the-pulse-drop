@@ -1,4 +1,6 @@
 import DateTimePicker from '@react-native-community/datetimepicker';
+import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
+import * as ImagePicker from 'expo-image-picker';
 import * as Location from 'expo-location';
 import { router } from 'expo-router';
 import { parsePhoneNumberFromString } from 'libphonenumber-js';
@@ -6,15 +8,18 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Pressable, Switch, Text, View } from 'react-native';
 
+import { Avatar } from '@/components/Avatar';
 import { Button } from '@/components/Button';
 import { FormScreen } from '@/components/FormScreen';
 import { TextField } from '@/components/TextField';
 import { palette } from '@/constants/theme';
 import {
+  avatarUrl,
   type BloodGroup,
   bloodGroups,
   formatDate,
   updateProfile,
+  uploadAvatar,
   useProfile,
 } from '@/lib/profile';
 
@@ -34,6 +39,8 @@ export default function EditProfileScreen() {
   const [available, setAvailable] = useState(true);
   const [pickingDate, setPickingDate] = useState(false);
   const [locating, setLocating] = useState(false);
+  const [avatarPath, setAvatarPath] = useState<string | null>(null);
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const [errors, setErrors] = useState<Record<string, string | undefined>>({});
   const [formError, setFormError] = useState<string>();
   const [saving, setSaving] = useState(false);
@@ -48,6 +55,7 @@ export default function EditProfileScreen() {
     setDateOfBirth(profile.date_of_birth);
     setWeight(profile.weight_kg?.toString() ?? '');
     setAvailable(profile.available);
+    setAvatarPath(profile.avatar_path);
     setLoaded(true);
   }, [profile, loaded]);
 
@@ -76,6 +84,29 @@ export default function EditProfileScreen() {
       setErrors((e) => ({ ...e, location: t('editProfile.errors.locationDenied') }));
     } finally {
       setLocating(false);
+    }
+  };
+
+  // Saved right away, separate from the form's Save button.
+  const changePhoto = async () => {
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ['images'],
+      allowsEditing: true,
+      aspect: [1, 1],
+    });
+    if (result.canceled) return;
+    setUploadingPhoto(true);
+    setErrors((e) => ({ ...e, photo: undefined }));
+    try {
+      const image = await ImageManipulator.manipulate(result.assets[0].uri)
+        .resize({ width: 512 })
+        .renderAsync();
+      const { uri } = await image.saveAsync({ compress: 0.7, format: SaveFormat.JPEG });
+      setAvatarPath(await uploadAvatar(profile.id, avatarPath, uri));
+    } catch {
+      setErrors((e) => ({ ...e, photo: t('editProfile.errors.photo') }));
+    } finally {
+      setUploadingPhoto(false);
     }
   };
 
@@ -122,6 +153,21 @@ export default function EditProfileScreen() {
 
   return (
     <FormScreen title={t('editProfile.title')} error={formError}>
+      <View className="flex-row items-center gap-4">
+        <Avatar name={fullName} uri={avatarUrl(avatarPath)} size={88} />
+        <View className="flex-1 gap-1.5">
+          <Button
+            variant="secondary"
+            label={t(avatarPath ? 'editProfile.changePhoto' : 'editProfile.addPhoto')}
+            onPress={changePhoto}
+            loading={uploadingPhoto}
+          />
+          {errors.photo ? (
+            <Text className="font-body text-xs text-coral">{errors.photo}</Text>
+          ) : null}
+        </View>
+      </View>
+
       <TextField
         label={t('auth.fields.fullName')}
         value={fullName}

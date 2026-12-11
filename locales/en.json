@@ -131,8 +131,11 @@
       "weight": "Enter your weight in kg.",
       "locationDenied": "Allow location access to set your home area.",
       "save": "Couldn't save. Please try again.",
-      "phoneTaken": "This phone number is already used by another account."
-    }
+      "phoneTaken": "This phone number is already used by another account.",
+      "photo": "Couldn't upload the photo. Try again."
+    },
+    "addPhoto": "Add photo",
+    "changePhoto": "Change photo"
   },
   "verification": {
     "title": "Identity verification",

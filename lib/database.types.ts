@@ -37,6 +37,7 @@ export type Database = {
       profiles: {
         Row: {
           available: boolean;
+          avatar_path: string | null;
           blood_group: Database['public']['Enums']['blood_group'] | null;
           country: string;
           created_at: string;
@@ -57,6 +58,7 @@ export type Database = {
         ComputedFields: 'eligibility_issues' | 'next_eligible_on';
         Insert: {
           available?: boolean;
+          avatar_path?: string | null;
           blood_group?: Database['public']['Enums']['blood_group'] | null;
           country?: string;
           created_at?: string;
@@ -74,6 +76,7 @@ export type Database = {
         };
         Update: {
           available?: boolean;
+          avatar_path?: string | null;
           blood_group?: Database['public']['Enums']['blood_group'] | null;
           country?: string;
           created_at?: string;

@@ -7,7 +7,7 @@ import { Avatar } from '@/components/Avatar';
 import { Button } from '@/components/Button';
 import { ListGroup, ListRow } from '@/components/ListRow';
 import { palette } from '@/constants/theme';
-import { useProfile } from '@/lib/profile';
+import { avatarUrl, useProfile } from '@/lib/profile';
 
 export default function ProfileScreen() {
   const { t } = useTranslation();
@@ -42,7 +42,7 @@ export default function ProfileScreen() {
       <Text className="font-display text-3xl text-ink">{t('tabs.profile')}</Text>
 
       <View className="flex-row items-center gap-3 rounded-3xl bg-surface p-4">
-        <Avatar name={profile.full_name} />
+        <Avatar name={profile.full_name} uri={avatarUrl(profile.avatar_path)} />
         <View className="flex-1 gap-1">
           <Text className="font-display text-xl text-ink">{profile.full_name}</Text>
           <View className="flex-row flex-wrap gap-1.5">

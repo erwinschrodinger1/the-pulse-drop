@@ -1,4 +1,4 @@
-import { Text, View } from 'react-native';
+import { Image, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
 import { palette } from '@/constants/theme';
@@ -7,7 +7,9 @@ import { palette } from '@/constants/theme';
 const RING =
   'M14 57C9 31 33 9 57 11C80 13 93 33 90 54C87 77 66 92 45 89C24 86 10 69 13 50C15 36 25 24 39 18';
 
-export function Avatar({ name, size = 76 }: { name: string; size?: number }) {
+type Props = { name: string; uri?: string; size?: number };
+
+export function Avatar({ name, uri, size = 76 }: Props) {
   const initials =
     name
       .split(/\s+/)
@@ -22,9 +24,17 @@ export function Avatar({ name, size = 76 }: { name: string; size?: number }) {
         style={{ width: inner, height: inner, borderRadius: inner / 2 }}
         className="items-center justify-center bg-blush"
       >
-        <Text className="font-display text-ink" style={{ fontSize: inner * 0.36 }}>
-          {initials}
-        </Text>
+        {uri ? (
+          <Image
+            source={{ uri }}
+            accessibilityIgnoresInvertColors
+            style={{ width: inner, height: inner, borderRadius: inner / 2 }}
+          />
+        ) : (
+          <Text className="font-display text-ink" style={{ fontSize: inner * 0.36 }}>
+            {initials}
+          </Text>
+        )}
       </View>
       <Svg
         width={size}
