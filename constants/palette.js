@@ -13,6 +13,7 @@ module.exports.palette = {
   coral: '#E0564B',
   'on-coral': '#FFFFFF',
   'coral-tint': '#FCE6E2',
+  blood: '#D7263D', // the drop in the heart-and-drop art; shared donor card only
   ok: '#0E9F7E',
   'ok-tint': '#E2F5EF',
 };

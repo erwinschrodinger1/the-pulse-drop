@@ -1,6 +1,7 @@
+import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Avatar } from '@/components/Avatar';
@@ -59,6 +60,14 @@ export default function ProfileScreen() {
             </Text>
           </View>
         </View>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('share.profileButton')}
+          onPress={() => router.push('/share-card')}
+          className="h-11 w-11 items-center justify-center rounded-full bg-peri active:opacity-80"
+        >
+          <Ionicons name="share-social-outline" size={20} color={palette.primary} />
+        </Pressable>
       </View>
 
       <ListGroup>

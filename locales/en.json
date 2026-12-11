@@ -323,5 +323,17 @@
     "profileNoGroup": "I'm a blood donor on the pulse drop. Need blood? Reach out.",
     "verified": "✓ Identity verified",
     "footer": "the pulse drop · a drop of blood, a pulse of life"
+  },
+  "shareCard": {
+    "title": "Share your donor card",
+    "showGroup": "Show blood group",
+    "isDonor": "is a blood donor",
+    "donations_one": "{{count}} donation",
+    "donations_other": "{{count}} donations",
+    "join": "Join me on the pulse drop.",
+    "scan": "Scan to become a donor.",
+    "shareImage": "Share card",
+    "shareText": "Share as text",
+    "failed": "Couldn't share the card. Try again."
   }
 }
