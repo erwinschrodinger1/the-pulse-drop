@@ -2,12 +2,83 @@
   "common": {
     "appName": "the pulse drop",
     "tagline": "a drop of blood, a pulse of life",
-    "comingSoon": "Coming soon"
+    "comingSoon": "Coming soon",
+    "back": "Back",
+    "or": "or",
+    "close": "Close"
   },
   "tabs": {
     "home": "Home",
     "requests": "Requests",
     "events": "Events",
     "profile": "Profile"
+  },
+  "welcome": {
+    "title": "when someone nearby needs blood, you'll know first.",
+    "body": "Every request is checked by a person before it reaches you. Your phone number stays private until you choose to help.",
+    "getStarted": "Get started",
+    "haveAccount": "I already have an account",
+    "logoLabel": "the pulse drop logo"
+  },
+  "auth": {
+    "fields": {
+      "fullName": "Full name",
+      "email": "Email",
+      "password": "Password",
+      "newPassword": "New password",
+      "code": "6-digit code"
+    },
+    "signUp": {
+      "title": "Create your account",
+      "subtitle": "It takes a minute. You can add your blood group next.",
+      "submit": "Create account",
+      "haveAccount": "Already have an account? Sign in"
+    },
+    "signIn": {
+      "title": "Welcome back",
+      "submit": "Sign in",
+      "emailCode": "Email me a sign-in code instead",
+      "forgot": "Forgot password?",
+      "noAccount": "New here? Create an account"
+    },
+    "google": "Continue with Google",
+    "verify": {
+      "title": "Check your email",
+      "subtitle": "We sent a 6-digit code to {{email}}.",
+      "submit": "Verify",
+      "resend": "Send a new code",
+      "resent": "A new code is on its way."
+    },
+    "forgot": {
+      "title": "Reset your password",
+      "subtitle": "We'll email you a code to set a new one.",
+      "submit": "Send code"
+    },
+    "reset": {
+      "title": "Set a new password",
+      "submit": "Save password"
+    },
+    "signOut": "Sign out",
+    "validation": {
+      "fullName": "Enter your name.",
+      "email": "Enter a valid email address.",
+      "password": "Use at least 8 characters.",
+      "code": "Enter the 6-digit code."
+    },
+    "errors": {
+      "generic": "Something went wrong. Please try again.",
+      "invalid_credentials": "That email and password don't match.",
+      "email_not_confirmed": "Please confirm your email first.",
+      "user_already_exists": "An account with this email already exists. Try signing in.",
+      "otp_expired": "That code is wrong or has expired.",
+      "weak_password": "Choose a stronger password.",
+      "over_email_send_rate_limit": "Too many emails sent. Wait a minute and try again.",
+      "same_password": "Your new password must be different.",
+      "network": "Can't reach the server. Check your internet connection and try again.",
+      "email_send": "We couldn't send the email right now. Please try again in a few minutes."
+    }
+  },
+  "language": {
+    "choose": "Choose language"
   }
 }

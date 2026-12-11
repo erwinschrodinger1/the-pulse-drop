@@ -14,11 +14,22 @@ import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 
 import { palette, themeVars } from '@/constants/theme';
+import { SessionProvider, skipAuth, useSession } from '@/lib/auth';
 import { restoreLanguage } from '@/lib/i18n';
 
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
+  return (
+    <SessionProvider>
+      <RootNavigator />
+    </SessionProvider>
+  );
+}
+
+function RootNavigator() {
+  const { session, loading } = useSession();
+  const signedIn = !!session || skipAuth;
   const [fontsLoaded, fontError] = useFonts({
     Manrope_700Bold,
     Manrope_800ExtraBold,
@@ -33,7 +44,7 @@ export default function RootLayout() {
   }, []);
 
   // A font failure falls back to system fonts rather than blocking the app.
-  const ready = (fontsLoaded || !!fontError) && languageReady;
+  const ready = (fontsLoaded || !!fontError) && languageReady && !loading;
 
   useEffect(() => {
     if (ready) SplashScreen.hideAsync();
@@ -49,7 +60,17 @@ export default function RootLayout() {
           headerShown: false,
           contentStyle: { backgroundColor: palette.bg },
         }}
-      />
+      >
+        <Stack.Protected guard={signedIn}>
+          <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="edit-profile" />
+          <Stack.Screen name="verification" />
+          <Stack.Screen name="settings" />
+        </Stack.Protected>
+        <Stack.Protected guard={!signedIn}>
+          <Stack.Screen name="(auth)" />
+        </Stack.Protected>
+      </Stack>
     </View>
   );
 }

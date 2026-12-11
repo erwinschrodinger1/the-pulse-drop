@@ -21,7 +21,7 @@ export default function TabsLayout() {
         tabBarActiveTintColor: palette.primary,
         tabBarInactiveTintColor: palette.muted,
         tabBarStyle: { backgroundColor: palette.surface, borderTopColor: palette.line },
-        tabBarLabelStyle: { fontFamily: 'Mukta_600SemiBold', fontSize: 12 },
+        tabBarLabelStyle: { fontFamily: 'Mukta_600SemiBold', fontSize: 13 },
         sceneStyle: { backgroundColor: palette.bg },
       }}
     >
