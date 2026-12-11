@@ -185,6 +185,13 @@ export async function createEvent(userId: string, event: NewEvent, bannerUri?: s
   }
 }
 
+// "10:00 AM – 4:00 PM", for rows that already show the date.
+export function eventTimes(e: Pick<Row, 'starts_at' | 'ends_at'>, language: string) {
+  const time = (iso: string) =>
+    new Date(iso).toLocaleTimeString(language, { hour: 'numeric', minute: '2-digit' });
+  return `${time(e.starts_at)} – ${time(e.ends_at)}`;
+}
+
 // "Sat, 4 Jan · 10:00 AM – 4:00 PM"
 export function eventWhen(e: Pick<Row, 'starts_at' | 'ends_at'>, language: string) {
   const start = new Date(e.starts_at);

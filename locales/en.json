@@ -109,7 +109,57 @@
     "completeProfile": "Complete your profile"
   },
   "home": {
-    "greeting": "Namaste,"
+    "greeting": "Namaste,",
+    "comingUp": "Coming up",
+    "donatingFor": "You're donating {{group}} · {{when}}",
+    "neededNearYou": "Needed near you",
+    "drivesNearYou": "Blood drives near you",
+    "seeAll": "See all",
+    "impact": "Your impact",
+    "stats": {
+      "donations_one": "donation",
+      "donations_other": "donations",
+      "lives": "lives helped (up to)",
+      "answered_one": "request answered",
+      "answered_other": "requests answered"
+    },
+    "levels": {
+      "new": "New donor",
+      "bronze": "Bronze donor",
+      "silver": "Silver donor",
+      "gold": "Gold donor",
+      "platinum": "Platinum donor"
+    },
+    "toNext_one": "{{count}} more donation to {{level}}",
+    "toNext_other": "{{count}} more donations to {{level}}",
+    "earned": "earned",
+    "locked": "not earned yet",
+    "badges": {
+      "firstDrop": {
+        "name": "First drop"
+      },
+      "answered": {
+        "name": "Answered a call"
+      },
+      "regular": {
+        "name": "Regular"
+      },
+      "silver": {
+        "name": "5 donations"
+      },
+      "drive": {
+        "name": "Joined a drive"
+      },
+      "organiser": {
+        "name": "Organiser"
+      },
+      "gold": {
+        "name": "10 donations"
+      },
+      "platinum": {
+        "name": "25 donations"
+      }
+    }
   },
   "editProfile": {
     "title": "Edit profile",

@@ -109,7 +109,57 @@
     "completeProfile": "प्रोफाइल पूरा गर्नुहोस्"
   },
   "home": {
-    "greeting": "नमस्ते,"
+    "greeting": "नमस्ते,",
+    "comingUp": "आगामी",
+    "donatingFor": "तपाईं {{group}} दिँदै हुनुहुन्छ · {{when}}",
+    "neededNearYou": "नजिकै चाहिएको",
+    "drivesNearYou": "नजिकका रक्तदान कार्यक्रम",
+    "seeAll": "सबै हेर्नुहोस्",
+    "impact": "तपाईंको योगदान",
+    "stats": {
+      "donations_one": "रक्तदान",
+      "donations_other": "रक्तदान",
+      "lives": "जीवनसम्म सहयोग",
+      "answered_one": "अनुरोधमा सहयोग",
+      "answered_other": "अनुरोधमा सहयोग"
+    },
+    "levels": {
+      "new": "नयाँ दाता",
+      "bronze": "कांस्य दाता",
+      "silver": "रजत दाता",
+      "gold": "स्वर्ण दाता",
+      "platinum": "प्लेटिनम दाता"
+    },
+    "toNext_one": "{{level}} सम्म {{count}} रक्तदान बाँकी",
+    "toNext_other": "{{level}} सम्म {{count}} रक्तदान बाँकी",
+    "earned": "प्राप्त",
+    "locked": "अझै प्राप्त भएको छैन",
+    "badges": {
+      "firstDrop": {
+        "name": "पहिलो थोपा"
+      },
+      "answered": {
+        "name": "आह्वानमा सहयोग"
+      },
+      "regular": {
+        "name": "नियमित दाता"
+      },
+      "silver": {
+        "name": "५ पटक रक्तदान"
+      },
+      "drive": {
+        "name": "कार्यक्रममा सहभागी"
+      },
+      "organiser": {
+        "name": "आयोजक"
+      },
+      "gold": {
+        "name": "१० पटक रक्तदान"
+      },
+      "platinum": {
+        "name": "२५ पटक रक्तदान"
+      }
+    }
   },
   "editProfile": {
     "title": "प्रोफाइल सम्पादन",
