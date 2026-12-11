@@ -6,3 +6,6 @@ graphify-out/
 .claude/
 website/dist
 google-services.json
+# Read by the Supabase CLI (no trailing commas) and sent as email HTML; keep as written.
+supabase/config.jsonc
+supabase/templates/
