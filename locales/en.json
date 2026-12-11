@@ -234,10 +234,7 @@
       "hospitalName": "Enter the hospital name.",
       "photo": "Add a photo of the doctor's requisition.",
       "save": "Couldn't submit the request. Try again."
-    },
-    "adjustPin": "Adjust pin",
-    "usePin": "Use this location",
-    "pinTitle": "Move the map so the pin sits on the hospital."
+    }
   },
   "requestDetail": {
     "title": "Request",
@@ -335,5 +332,10 @@
     "shareImage": "Share card",
     "shareText": "Share as text",
     "failed": "Couldn't share the card. Try again."
+  },
+  "location": {
+    "adjustPin": "Adjust pin",
+    "usePin": "Use this location",
+    "pinTitle": "Move the map so the pin sits on the hospital."
   }
 }

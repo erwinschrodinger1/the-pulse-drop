@@ -1,5 +1,4 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Camera, GeoJSONSource, Layer, Map } from '@maplibre/maplibre-react-native';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -14,45 +13,19 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/Button';
+import { Chip } from '@/components/Chip';
+import { MapPopup, PinsMap } from '@/components/PinsMap';
 import { RequestCard, requestMeta, UrgencyBadge } from '@/components/RequestCard';
 import { palette } from '@/constants/theme';
 import { useProfile } from '@/lib/profile';
 import {
   type BloodRequest,
   isToday,
-  MAP_STYLE,
   radiiKm,
   useAllRequests,
   useMyRequests,
   useNearbyRequests,
 } from '@/lib/requests';
-
-const KATHMANDU: [number, number] = [85.324, 27.7172];
-
-function Chip({
-  label,
-  selected,
-  onPress,
-}: {
-  label: string;
-  selected: boolean;
-  onPress: () => void;
-}) {
-  return (
-    <Pressable
-      accessibilityRole="checkbox"
-      accessibilityState={{ checked: selected }}
-      onPress={onPress}
-      className={`h-10 justify-center rounded-full px-4 ${selected ? 'bg-ink' : 'border border-line bg-surface'}`}
-    >
-      <Text
-        className={`font-body-semibold text-sm ${selected ? 'text-surface' : 'text-ink'}`}
-      >
-        {label}
-      </Text>
-    </Pressable>
-  );
-}
 
 export default function RequestsScreen() {
   const { t } = useTranslation();
@@ -241,134 +214,31 @@ export default function RequestsScreen() {
 }
 
 function RequestsMap({ requests }: { requests: BloodRequest[] }) {
-  const [selected, setSelected] = useState<BloodRequest>();
-  const points = requests.map((r): [number, number] => [
-    r.hospital_point.lng,
-    r.hospital_point.lat,
-  ]);
-  const lngs = points.map((p) => p[0]);
-  const lats = points.map((p) => p[1]);
-  // Pins are native map layers: taps on them are reliable, unlike views inside markers.
-  const pins: GeoJSON.FeatureCollection = {
-    type: 'FeatureCollection',
-    features: requests.map((r, i) => ({
-      type: 'Feature',
-      geometry: { type: 'Point', coordinates: points[i] },
-      properties: {
-        id: r.id,
-        group: r.blood_group,
-        critical: r.urgency === 'critical',
-        selected: r.id === selected?.id,
-      },
-    })),
-  };
-
-  return (
-    <View className="flex-1">
-      <Map
-        mapStyle={MAP_STYLE}
-        style={{ flex: 1 }}
-        logo={false}
-        onPress={() => setSelected(undefined)}
-      >
-        <Camera
-          initialViewState={
-            points.length > 1
-              ? {
-                  bounds: [
-                    Math.min(...lngs),
-                    Math.min(...lats),
-                    Math.max(...lngs),
-                    Math.max(...lats),
-                  ],
-                  padding: { top: 60, right: 60, bottom: 200, left: 60 },
-                }
-              : { center: points[0] ?? KATHMANDU, zoom: 12 }
-          }
-        />
-        <GeoJSONSource
-          id="requests"
-          data={pins}
-          onPress={(e) => {
-            e.stopPropagation();
-            const id = e.nativeEvent.features[0]?.properties?.id;
-            setSelected(requests.find((r) => r.id === id));
-          }}
-        >
-          <Layer
-            type="circle"
-            id="request-pins"
-            paint={{
-              'circle-radius': ['case', ['get', 'selected'], 24, 20],
-              'circle-color': palette.coral,
-              'circle-stroke-width': ['case', ['get', 'critical'], 3, 2],
-              'circle-stroke-color': [
-                'case',
-                ['get', 'critical'],
-                palette.ink,
-                palette.surface,
-              ],
-            }}
-          />
-          <Layer
-            type="symbol"
-            id="request-labels"
-            layout={{
-              'text-field': ['get', 'group'],
-              'text-font': ['Noto Sans Bold'],
-              'text-size': 13,
-              'text-allow-overlap': true,
-              'text-ignore-placement': true,
-            }}
-            paint={{ 'text-color': palette['on-coral'] }}
-          />
-        </GeoJSONSource>
-      </Map>
-      {selected ? (
-        <View className="absolute inset-x-4 bottom-4">
-          <MarkerPopup request={selected} onClose={() => setSelected(undefined)} />
-        </View>
-      ) : null}
-    </View>
-  );
-}
-
-function MarkerPopup({
-  request: r,
-  onClose,
-}: {
-  request: BloodRequest;
-  onClose: () => void;
-}) {
   const { t, i18n } = useTranslation();
   return (
-    <View className="gap-1.5 rounded-3xl bg-surface p-4 shadow-md">
-      <View className="flex-row items-center justify-between gap-2">
-        <Text numberOfLines={1} className="flex-1 font-display-bold text-base text-ink">
-          {r.hospital_name}
-        </Text>
-        <UrgencyBadge urgency={r.urgency} />
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t('common.close')}
-          onPress={onClose}
-          hitSlop={8}
-        >
-          <Ionicons name="close" size={20} color={palette.muted} />
-        </Pressable>
-      </View>
-      <Text className="font-body-semibold text-sm text-ink">
-        {r.blood_group} · {requestMeta(r, t, i18n.language)}
-      </Text>
-      <Pressable
-        accessibilityRole="button"
-        onPress={() => router.push({ pathname: '/request/[id]', params: { id: r.id } })}
-        className="mt-1 h-10 items-center justify-center rounded-full bg-primary active:opacity-80"
-      >
-        <Text className="font-body-semibold text-sm text-on-primary">
-          {t('requests.moreDetails')}
-        </Text>
-      </Pressable>
-    </View>
+    <PinsMap
+      color={palette.coral}
+      labelColor={palette['on-coral']}
+      pins={requests.map((r) => ({
+        id: r.id,
+        lngLat: [r.hospital_point.lng, r.hospital_point.lat],
+        label: r.blood_group,
+        ring: r.urgency === 'critical',
+      }))}
+      popup={(id, close) => {
+        const r = requests.find((x) => x.id === id)!;
+        return (
+          <MapPopup
+            title={r.hospital_name}
+            badge={<UrgencyBadge urgency={r.urgency} />}
+            line={`${r.blood_group} · ${requestMeta(r, t, i18n.language)}`}
+            onMore={() =>
+              router.push({ pathname: '/request/[id]', params: { id: r.id } })
+            }
+            onClose={close}
+          />
+        );
+      }}
+    />
   );
 }

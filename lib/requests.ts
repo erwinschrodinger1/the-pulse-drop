@@ -92,19 +92,20 @@ async function currentLngLat(): Promise<[number, number] | null> {
   }
 }
 
-// Every open request, nearest first from the current location (home if location is off),
-// loaded a page at a time. Filters run in the database so paging stays correct.
-export function useAllRequests(
+type LngLat = [number, number];
+
+// Pages through a nearest-first list. Finds the current location first (null if location is
+// off, so the database falls back to home). `fetchPage` holds the filters; a new one restarts.
+export function useNearestFirst<T>(
   active: boolean,
-  filters: { compatibleOnly: boolean; todayOnly: boolean; excludeRequester?: string },
+  fetchPage: (here: LngLat | null, from: number, to: number) => Promise<T[]>,
 ) {
-  const [here, setHere] = useState<[number, number] | null>();
-  const [items, setItems] = useState<BloodRequest[]>([]);
+  const [here, setHere] = useState<LngLat | null>();
+  const [items, setItems] = useState<T[]>([]);
   const [done, setDone] = useState(false);
   const [loading, setLoading] = useState(false);
   const [failed, setFailed] = useState(false);
   const generation = useRef(0); // drops pages from before a filter change
-  const { compatibleOnly, todayOnly, excludeRequester } = filters;
 
   useEffect(() => {
     if (active && here === undefined) currentLngLat().then(setHere);
@@ -112,28 +113,12 @@ export function useAllRequests(
 
   const load = useCallback(
     async (from: number, gen: number) => {
+      if (here === undefined) return;
       setLoading(true);
-      let query = supabase
-        .rpc('requests_by_distance', here ? { lng: here[0], lat: here[1] } : {})
-        .select(FIELDS);
-      if (compatibleOnly) query = query.eq('compatible', true);
-      if (todayOnly) {
-        const end = new Date();
-        end.setHours(23, 59, 59, 999);
-        query = query.lte('needed_by', end.toISOString());
-      }
-      if (excludeRequester) query = query.neq('requester_id', excludeRequester);
       try {
-        const page = rows<BloodRequest[]>(await query.range(from, from + PAGE - 1));
+        const page = await fetchPage(here, from, from + PAGE - 1);
         if (gen !== generation.current) return;
-        // Show distance from where the user is now, not from home.
-        const withKm = here
-          ? page.map((r) => ({
-              ...r,
-              distance_km: kmBetween(here, [r.hospital_point.lng, r.hospital_point.lat]),
-            }))
-          : page;
-        setItems((prev) => (from === 0 ? withKm : [...prev, ...withKm]));
+        setItems((prev) => (from === 0 ? page : [...prev, ...page]));
         setDone(page.length < PAGE);
         setFailed(false);
       } catch {
@@ -142,7 +127,7 @@ export function useAllRequests(
         if (gen === generation.current) setLoading(false);
       }
     },
-    [here, compatibleOnly, todayOnly, excludeRequester],
+    [here, fetchPage],
   );
 
   const reload = useCallback(() => {
@@ -162,12 +147,48 @@ export function useAllRequests(
   return {
     items,
     loading,
-    done,
     failed,
     locating: active && here === undefined,
     reload,
     loadMore,
   };
+}
+
+export const endOfToday = () => {
+  const end = new Date();
+  end.setHours(23, 59, 59, 999);
+  return end;
+};
+
+// Every open request, nearest first from the current location (home if location is off).
+// Filters run in the database so paging stays correct.
+export function useAllRequests(
+  active: boolean,
+  filters: { compatibleOnly: boolean; todayOnly: boolean; excludeRequester?: string },
+) {
+  const { compatibleOnly, todayOnly, excludeRequester } = filters;
+  return useNearestFirst(
+    active,
+    useCallback(
+      async (here: LngLat | null, from: number, to: number) => {
+        let query = supabase
+          .rpc('requests_by_distance', here ? { lng: here[0], lat: here[1] } : {})
+          .select(FIELDS);
+        if (compatibleOnly) query = query.eq('compatible', true);
+        if (todayOnly) query = query.lte('needed_by', endOfToday().toISOString());
+        if (excludeRequester) query = query.neq('requester_id', excludeRequester);
+        const page = rows<BloodRequest[]>(await query.range(from, to));
+        // Show distance from where the user is now, not from home.
+        return here
+          ? page.map((r) => ({
+              ...r,
+              distance_km: kmBetween(here, [r.hospital_point.lng, r.hospital_point.lat]),
+            }))
+          : page;
+      },
+      [compatibleOnly, todayOnly, excludeRequester],
+    ),
+  );
 }
 
 export function useMyRequests() {
