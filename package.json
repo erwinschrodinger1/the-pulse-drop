@@ -16,7 +16,7 @@
     "db:test": "supabase test db",
     "db:types": "supabase gen types typescript --local > lib/database.types.ts",
     "website:build": "node website/build.mjs",
-    "website:deploy": "npm run website:build && tar -C website/dist -czf - . | ssh $DEPLOY_HOST 'rm -rf ~/thepulsedrop/site.new && mkdir -p ~/thepulsedrop/site.new && tar -C ~/thepulsedrop/site.new -xzf - && rm -rf ~/thepulsedrop/site && mv ~/thepulsedrop/site.new ~/thepulsedrop/site'"
+    "website:deploy": "npm run website:build && tar -C website/dist -czf - . | ssh \"${DEPLOY_HOST:?set DEPLOY_HOST=user@host}\" 'rm -rf ~/thepulsedrop/site.new && mkdir -p ~/thepulsedrop/site.new && tar -C ~/thepulsedrop/site.new -xzf - && rm -rf ~/thepulsedrop/site && mv ~/thepulsedrop/site.new ~/thepulsedrop/site'"
   },
   "lint-staged": {
     "*.{ts,tsx,js,jsx}": [

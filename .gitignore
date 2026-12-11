@@ -35,3 +35,8 @@ website/dist/
 
 # Firebase service-account keys (server-side secret)
 *-firebase-adminsdk-*.json
+
+# Local-only: tool state, machine paths and screenshots with personal data
+.claude/
+graphify-out/
+screenshots/
