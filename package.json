@@ -13,7 +13,8 @@
     "typecheck": "tsc --noEmit",
     "db:start": "supabase start",
     "db:reset": "supabase db reset",
-    "db:test": "supabase test db"
+    "db:test": "supabase test db",
+    "db:types": "supabase gen types typescript --local > lib/database.types.ts"
   },
   "lint-staged": {
     "*.{ts,tsx,js,jsx}": [

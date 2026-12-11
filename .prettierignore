@@ -2,3 +2,5 @@
 .design/
 .ideations/
 supabase/.temp/
+graphify-out/
+.claude/
