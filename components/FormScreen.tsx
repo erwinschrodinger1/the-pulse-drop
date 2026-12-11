@@ -22,13 +22,15 @@ export function FormScreen({ title, subtitle, error, children }: Props) {
   const { top, bottom } = useSafeAreaInsets();
 
   return (
+    // Bottom inset on the container, not the content, so scrolling stops above the system buttons.
     <KeyboardAvoidingView
       className="flex-1 bg-bg"
+      style={{ paddingBottom: bottom }}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
       <ScrollView
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ paddingTop: top + 8, paddingBottom: bottom + 24 }}
+        contentContainerStyle={{ paddingTop: top + 8, paddingBottom: 24 }}
         contentContainerClassName="gap-6 px-5"
       >
         {router.canGoBack() ? (

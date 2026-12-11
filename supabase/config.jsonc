@@ -135,15 +135,15 @@
     // The maximum file size allowed (e.g. "5MB", "500KB").
     "file_size_limit": "50MiB",
 
-    // Uncomment to configure local storage buckets
-    // "buckets": {
-    //   "images": {
-    //     "public": false,
-    //     "file_size_limit": "50MiB",
-    //     "allowed_mime_types": ["image/png", "image/jpeg"],
-    //     "objects_path": "./images"
-    //   }
-    // },
+    // Local seed files only (`supabase seed buckets`, also run by `db reset`). Settings match the migration.
+    "buckets": {
+      "requisitions": {
+        "public": false,
+        "file_size_limit": "5MiB",
+        "allowed_mime_types": ["image/jpeg", "image/png", "image/webp"],
+        "objects_path": "./seed/requisitions"
+      }
+    },
 
     // Allow connections via S3 compatible clients
     "s3_protocol": {

@@ -12,6 +12,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { palette, themeVars } from '@/constants/theme';
 import { SessionProvider, skipAuth, useSession } from '@/lib/auth';
@@ -31,6 +32,7 @@ export default function RootLayout() {
 function RootNavigator() {
   const { session, loading } = useSession();
   const signedIn = !!session || skipAuth;
+  const { top } = useSafeAreaInsets();
   const [fontsLoaded, fontError] = useFonts({
     Manrope_700Bold,
     Manrope_800ExtraBold,
@@ -71,11 +73,21 @@ function RootNavigator() {
           <Stack.Screen name="edit-profile" />
           <Stack.Screen name="verification" />
           <Stack.Screen name="settings" />
+          <Stack.Screen name="request/new" />
+          <Stack.Screen name="request/[id]" />
+          <Stack.Screen name="log-donation" />
+          <Stack.Screen name="share-card" />
         </Stack.Protected>
         <Stack.Protected guard={!signedIn}>
           <Stack.Screen name="(auth)" />
         </Stack.Protected>
       </Stack>
+      {/* Android draws edge to edge: cover the status bar so scrolled content never shows under it. */}
+      <View
+        pointerEvents="none"
+        style={{ position: 'absolute', top: 0, left: 0, right: 0, height: top }}
+        className="bg-bg"
+      />
     </View>
   );
 }

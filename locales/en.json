@@ -5,7 +5,9 @@
     "comingSoon": "Coming soon",
     "back": "Back",
     "or": "or",
-    "close": "Close"
+    "close": "Close",
+    "cancel": "Cancel",
+    "confirm": "Confirm"
   },
   "tabs": {
     "home": "Home",
@@ -170,5 +172,121 @@
     },
     "signOut": "Sign out",
     "version": "Version {{version}}"
+  },
+  "requests": {
+    "title": "Requests",
+    "subtitle": "From verified people · near your home",
+    "new": "Request",
+    "showMap": "Map",
+    "showList": "List",
+    "compatibleWith": "Compatible with {{group}}",
+    "km": "{{km}} km",
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "neededBy": "{{day}} by {{time}}",
+    "units_one": "{{count}} unit",
+    "units_other": "{{count}} units",
+    "empty": "No open requests here right now. Try a wider distance.",
+    "checkedNote": "Only people with a verified identity can post requests.",
+    "needHome": "Set your home location to see requests near you.",
+    "yours": "Your requests",
+    "urgency": {
+      "critical": "Critical",
+      "urgent": "Urgent",
+      "planned": "Planned"
+    },
+    "status": {
+      "pending": "Waiting for review",
+      "approved": "Live",
+      "rejected": "Taken down",
+      "cancelled": "Cancelled"
+    },
+    "moreDetails": "More details",
+    "all": "All",
+    "allHint": "Every open request, nearest to you first.",
+    "emptyAll": "No open requests anywhere right now."
+  },
+  "newRequest": {
+    "title": "Request blood",
+    "patientName": "Patient name",
+    "patientHint": "Visible to donors. Your phone is shared only with donors who accept.",
+    "bloodGroup": "Blood group needed",
+    "units": "Units",
+    "fewer": "Fewer units",
+    "more": "More units",
+    "neededBy": "Needed by",
+    "hospital": "Hospital",
+    "hospitalPlaceholder": "Bir Hospital",
+    "movePin": "Tap the map to place the pin on the hospital.",
+    "urgency": "Urgency",
+    "requisition": "Doctor's requisition photo",
+    "requisitionHint": "Required. Shown to donors.",
+    "takePhoto": "Take a photo",
+    "submit": "Post request",
+    "submitHint": "Compatible donors nearby see it right away.",
+    "needVerified": "Only verified people can request blood. Verify your identity first; it usually takes a day.",
+    "needPhone": "Add your phone number first. Donors who accept will call you on it.",
+    "errors": {
+      "patientName": "Enter the patient's name.",
+      "bloodGroup": "Choose the blood group needed.",
+      "neededBy": "Pick a time in the future.",
+      "hospitalName": "Enter the hospital name.",
+      "photo": "Add a photo of the doctor's requisition.",
+      "save": "Couldn't submit the request. Try again."
+    },
+    "adjustPin": "Adjust pin",
+    "usePin": "Use this location",
+    "pinTitle": "Move the map so the pin sits on the hospital."
+  },
+  "requestDetail": {
+    "title": "Request",
+    "unitsNeeded_one": "{{count}} unit needed",
+    "unitsNeeded_other": "{{count}} units needed",
+    "status": {
+      "pending": "Waiting for our team to check",
+      "approved": "✓ Posted by a verified person",
+      "rejected": "Taken down by our team",
+      "cancelled": "Cancelled"
+    },
+    "for": "For",
+    "viewRequisition": "View doctor's requisition",
+    "fromHome": "{{km}} km from home",
+    "directions": "Directions",
+    "donors_one": "{{count}} of {{units}} donors",
+    "donors_other": "{{count}} of {{units}} donors",
+    "privacy": "The family's phone number is shared only after you accept, and yours with them. No one else sees either.",
+    "accept": "Accept request",
+    "acceptConfirm": "The family gets your name and phone number, and you get theirs.",
+    "thanks": "You're going · thank you",
+    "family": "Contact",
+    "donor": "Donor",
+    "release": "Can't make it? Release your spot",
+    "releaseConfirm": "Release your spot so another donor can take it?",
+    "cancel": "Cancel request",
+    "cancelConfirm": "Cancel this request? Donors will no longer see it.",
+    "call": "Call",
+    "incompatible": "Your blood group ({{group}}) can't be given to this patient.",
+    "recentDonation": "You can give again from {{date}}.",
+    "errors": {
+      "not_open": "This request is no longer open.",
+      "own_request": "You can't accept your own request.",
+      "not_eligible": "You can't donate right now.",
+      "incompatible": "Your blood group isn't compatible.",
+      "full": "Enough donors have accepted already.",
+      "generic": "Something went wrong. Try again."
+    },
+    "swipeToAccept": "Swipe to accept",
+    "tapToAccept": "Or tap to accept",
+    "releaseAction": "Release my spot"
+  },
+  "share": {
+    "request_one": "{{group}} blood needed: {{count}} unit at {{hospital}}, {{when}}. Can you help?",
+    "request_other": "{{group}} blood needed: {{count}} units at {{hospital}}, {{when}}. Can you help?",
+    "requestButton": "Share request",
+    "profileButton": "Share profile",
+    "profile": "I'm a {{group}} blood donor on the pulse drop. Need blood? Reach out.",
+    "profileNoGroup": "I'm a blood donor on the pulse drop. Need blood? Reach out.",
+    "verified": "✓ Identity verified",
+    "footer": "the pulse drop · a drop of blood, a pulse of life"
   }
 }

@@ -17,7 +17,8 @@
       "expo-font",
       "@react-native-community/datetimepicker",
       "expo-asset",
-      "expo-web-browser"
+      "expo-web-browser",
+      "@maplibre/maplibre-react-native"
     ],
     "experiments": {
       "typedRoutes": true,

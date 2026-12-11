@@ -34,6 +34,119 @@ export type Database = {
   };
   public: {
     Tables: {
+      blood_requests: {
+        Row: {
+          blood_group: Database['public']['Enums']['blood_group'];
+          created_at: string;
+          hospital_address: string | null;
+          hospital_location: unknown;
+          hospital_name: string;
+          id: string;
+          needed_by: string;
+          patient_name: string;
+          requester_id: string;
+          requisition_path: string;
+          status: Database['public']['Enums']['request_status'];
+          units: number;
+          urgency: Database['public']['Enums']['request_urgency'];
+          accepted: boolean | null;
+          compatible: boolean | null;
+          distance_km: number | null;
+          donor_count: number | null;
+          hospital_point: Json | null;
+        };
+        ComputedFields:
+          | 'accepted'
+          | 'compatible'
+          | 'distance_km'
+          | 'donor_count'
+          | 'hospital_point';
+        Insert: {
+          blood_group: Database['public']['Enums']['blood_group'];
+          created_at?: string;
+          hospital_address?: string | null;
+          hospital_location: unknown;
+          hospital_name: string;
+          id?: string;
+          needed_by: string;
+          patient_name: string;
+          requester_id?: string;
+          requisition_path: string;
+          status?: Database['public']['Enums']['request_status'];
+          units: number;
+          urgency: Database['public']['Enums']['request_urgency'];
+        };
+        Update: {
+          blood_group?: Database['public']['Enums']['blood_group'];
+          created_at?: string;
+          hospital_address?: string | null;
+          hospital_location?: unknown;
+          hospital_name?: string;
+          id?: string;
+          needed_by?: string;
+          patient_name?: string;
+          requester_id?: string;
+          requisition_path?: string;
+          status?: Database['public']['Enums']['request_status'];
+          units?: number;
+          urgency?: Database['public']['Enums']['request_urgency'];
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'blood_requests_requester_id_fkey';
+            columns: ['requester_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      donations: {
+        Row: {
+          created_at: string;
+          donated_on: string;
+          donor_id: string;
+          id: string;
+          place_name: string;
+          place_type: Database['public']['Enums']['donation_place'];
+          request_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          donated_on: string;
+          donor_id?: string;
+          id?: string;
+          place_name: string;
+          place_type: Database['public']['Enums']['donation_place'];
+          request_id?: string | null;
+        };
+        Update: {
+          created_at?: string;
+          donated_on?: string;
+          donor_id?: string;
+          id?: string;
+          place_name?: string;
+          place_type?: Database['public']['Enums']['donation_place'];
+          request_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'donations_donor_id_fkey';
+            columns: ['donor_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'donations_request_id_fkey';
+            columns: ['request_id'];
+            isOneToOne: false;
+            referencedRelation: 'blood_requests';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       profiles: {
         Row: {
           available: boolean;
@@ -94,11 +207,103 @@ export type Database = {
         };
         Relationships: [];
       };
+      request_donors: {
+        Row: {
+          created_at: string;
+          donor_id: string;
+          referred_by: string | null;
+          request_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          donor_id: string;
+          referred_by?: string | null;
+          request_id: string;
+        };
+        Update: {
+          created_at?: string;
+          donor_id?: string;
+          referred_by?: string | null;
+          request_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'request_donors_donor_id_fkey';
+            columns: ['donor_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'request_donors_referred_by_fkey';
+            columns: ['referred_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'request_donors_request_id_fkey';
+            columns: ['request_id'];
+            isOneToOne: false;
+            referencedRelation: 'blood_requests';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
     };
     Views: {
       [_ in never]: never;
     };
     Functions: {
+      accept_request: {
+        Args: { referrer?: string; request: string };
+        Returns: undefined;
+      };
+      accepted: {
+        Args: {
+          r: Omit<
+            Database['public']['Tables']['blood_requests']['Row'],
+            Database['public']['Tables']['blood_requests']['ComputedFields']
+          >;
+        };
+        Returns: boolean;
+      };
+      can_donate: {
+        Args: {
+          donor: Database['public']['Enums']['blood_group'];
+          patient: Database['public']['Enums']['blood_group'];
+        };
+        Returns: boolean;
+      };
+      cancel_request: { Args: { request: string }; Returns: undefined };
+      compatible: {
+        Args: {
+          r: Omit<
+            Database['public']['Tables']['blood_requests']['Row'],
+            Database['public']['Tables']['blood_requests']['ComputedFields']
+          >;
+        };
+        Returns: boolean;
+      };
+      distance_km: {
+        Args: {
+          r: Omit<
+            Database['public']['Tables']['blood_requests']['Row'],
+            Database['public']['Tables']['blood_requests']['ComputedFields']
+          >;
+        };
+        Returns: number;
+      };
+      donor_count: {
+        Args: {
+          r: Omit<
+            Database['public']['Tables']['blood_requests']['Row'],
+            Database['public']['Tables']['blood_requests']['ComputedFields']
+          >;
+        };
+        Returns: number;
+      };
       eligibility_issues: {
         Args: {
           p: Omit<
@@ -108,7 +313,40 @@ export type Database = {
         };
         Returns: string[];
       };
+      hospital_point: {
+        Args: {
+          r: Omit<
+            Database['public']['Tables']['blood_requests']['Row'],
+            Database['public']['Tables']['blood_requests']['ComputedFields']
+          >;
+        };
+        Returns: Json;
+      };
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
+      nearby_requests: {
+        Args: { radius_km: number };
+        Returns: {
+          blood_group: Database['public']['Enums']['blood_group'];
+          created_at: string;
+          hospital_address: string | null;
+          hospital_location: unknown;
+          hospital_name: string;
+          id: string;
+          needed_by: string;
+          patient_name: string;
+          requester_id: string;
+          requisition_path: string;
+          status: Database['public']['Enums']['request_status'];
+          units: number;
+          urgency: Database['public']['Enums']['request_urgency'];
+        }[];
+        SetofOptions: {
+          from: '*';
+          to: 'blood_requests';
+          isOneToOne: false;
+          isSetofReturn: true;
+        };
+      };
       next_eligible_on: {
         Args: {
           p: Omit<
@@ -118,6 +356,39 @@ export type Database = {
         };
         Returns: string;
       };
+      release_request: { Args: { request: string }; Returns: undefined };
+      request_contacts: {
+        Args: { request: string };
+        Returns: {
+          is_requester: boolean;
+          name: string;
+          phone: string;
+        }[];
+      };
+      requests_by_distance: {
+        Args: { lat?: number; lng?: number };
+        Returns: {
+          blood_group: Database['public']['Enums']['blood_group'];
+          created_at: string;
+          hospital_address: string | null;
+          hospital_location: unknown;
+          hospital_name: string;
+          id: string;
+          needed_by: string;
+          patient_name: string;
+          requester_id: string;
+          requisition_path: string;
+          status: Database['public']['Enums']['request_status'];
+          units: number;
+          urgency: Database['public']['Enums']['request_urgency'];
+        }[];
+        SetofOptions: {
+          from: '*';
+          to: 'blood_requests';
+          isOneToOne: false;
+          isSetofReturn: true;
+        };
+      };
       submit_kyc: {
         Args: Record<PropertyKey, never>;
         Returns: Database['public']['Enums']['kyc_status'];
@@ -125,7 +396,10 @@ export type Database = {
     };
     Enums: {
       blood_group: 'A+' | 'A-' | 'B+' | 'B-' | 'AB+' | 'AB-' | 'O+' | 'O-';
+      donation_place: 'hospital' | 'blood_drive' | 'blood_bank';
       kyc_status: 'unverified' | 'pending' | 'verified' | 'rejected';
+      request_status: 'pending' | 'approved' | 'rejected' | 'cancelled';
+      request_urgency: 'critical' | 'urgent' | 'planned';
     };
     CompositeTypes: {
       [_ in never]: never;
@@ -247,7 +521,10 @@ export const Constants = {
   public: {
     Enums: {
       blood_group: ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'],
+      donation_place: ['hospital', 'blood_drive', 'blood_bank'],
       kyc_status: ['unverified', 'pending', 'verified', 'rejected'],
+      request_status: ['pending', 'approved', 'rejected', 'cancelled'],
+      request_urgency: ['critical', 'urgent', 'planned'],
     },
   },
 } as const;

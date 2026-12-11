@@ -29,3 +29,39 @@ update public.profiles set
   home_location = extensions.st_setsrid(extensions.st_makepoint(85.2814, 27.6933), 4326)::extensions.geography,
   last_donated_at = '2026-10-04'
 where id = 'd0000000-0000-4000-8000-000000000001';
+
+-- Dev family: a verified requester (family@pulsedrop.test / pulsedrop-dev) with requests near the dev donor.
+insert into auth.users (
+  instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
+  raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
+  confirmation_token, email_change, email_change_token_new, recovery_token
+) values (
+  '00000000-0000-0000-0000-000000000000', 'd0000000-0000-4000-8000-000000000002',
+  'authenticated', 'authenticated', 'family@pulsedrop.test',
+  extensions.crypt('pulsedrop-dev', extensions.gen_salt('bf')), now(),
+  '{"provider": "email", "providers": ["email"]}', '{"full_name": "Sunita Sharma"}', now(), now(),
+  '', '', '', ''
+);
+
+insert into auth.identities (id, user_id, provider_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
+values (
+  gen_random_uuid(), 'd0000000-0000-4000-8000-000000000002', 'd0000000-0000-4000-8000-000000000002',
+  '{"sub": "d0000000-0000-4000-8000-000000000002", "email": "family@pulsedrop.test", "email_verified": true}',
+  'email', now(), now(), now()
+);
+
+update public.profiles set phone = '+9779851000000', kyc_status = 'verified'
+where id = 'd0000000-0000-4000-8000-000000000002';
+
+insert into public.blood_requests (requester_id, patient_name, blood_group, units, needed_by, hospital_name,
+  hospital_address, hospital_location, urgency, requisition_path, status)
+select 'd0000000-0000-4000-8000-000000000002', patient, grp::public.blood_group, units, now() + due,
+  hospital, address, extensions.st_setsrid(extensions.st_makepoint(lng, lat), 4326)::extensions.geography,
+  urgency::public.request_urgency, 'd0000000-0000-4000-8000-000000000002/sample.jpg',
+  status::public.request_status
+from (values
+  (1, 'Hari Prasad Sharma', 'A+', 2, interval '6 hours', 'Bir Hospital', 'Kanti Path, Kathmandu', 85.3134, 27.7046, 'critical', 'approved'),
+  (2, 'Maya Gurung', 'O+', 1, interval '1 day', 'Civil Service Hospital', 'Minbhawan, Kathmandu', 85.3383, 27.6866, 'urgent', 'approved'),
+  (3, 'Ram Bahadur Thapa', 'B-', 3, interval '4 days', 'Patan Hospital', 'Lagankhel, Lalitpur', 85.3188, 27.6683, 'planned', 'approved'),
+  (4, 'Gita Shrestha', 'AB+', 1, interval '2 days', 'Teaching Hospital', 'Maharajgunj, Kathmandu', 85.3330, 27.7360, 'urgent', 'approved')
+) as r (n, patient, grp, units, due, hospital, address, lng, lat, urgency, status);
