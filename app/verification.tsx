@@ -7,6 +7,7 @@ import { ActivityIndicator, Text, View } from 'react-native';
 import { Button } from '@/components/Button';
 import { FormScreen } from '@/components/FormScreen';
 import { palette } from '@/constants/theme';
+import { isNetworkError } from '@/lib/errors';
 import { useProfile } from '@/lib/profile';
 import { supabase } from '@/lib/supabase';
 
@@ -101,8 +102,10 @@ export default function VerificationScreen() {
         });
       if (error) throw error;
       setUploaded((u) => new Set(u).add(doc.name));
-    } catch {
-      setFormError(t('verification.errors.upload'));
+    } catch (e) {
+      setFormError(
+        isNetworkError(e) ? t('errors.network') : t('verification.errors.upload'),
+      );
     } finally {
       setBusy(undefined);
     }
@@ -117,9 +120,11 @@ export default function VerificationScreen() {
     if (error) {
       setFormError(
         t(
-          error.hint === 'kyc_incomplete'
-            ? 'verification.errors.incomplete'
-            : 'auth.errors.generic',
+          isNetworkError(error)
+            ? 'errors.network'
+            : error.hint === 'kyc_incomplete'
+              ? 'verification.errors.incomplete'
+              : 'auth.errors.generic',
         ),
       );
       await refreshUploaded();

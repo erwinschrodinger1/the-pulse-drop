@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/Button';
 import { palette } from '@/constants/theme';
+import { isNetworkError } from '@/lib/errors';
 import type { Database } from '@/lib/database.types';
 import { useFocusLoad } from '@/lib/requests';
 import { supabase } from '@/lib/supabase';
@@ -61,7 +62,9 @@ export function ReportButton({
       .insert({ ...target, reason, details: details.trim() || null });
     setSending(false);
     // Already reported (e.g. from another device) counts as done.
-    if (failed && failed.code !== '23505') return setError(t('report.failed'));
+    if (failed && failed.code !== '23505') {
+      return setError(isNetworkError(failed) ? t('errors.network') : t('report.failed'));
+    }
     setOpen(false);
     existing.reload();
   };

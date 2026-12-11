@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { LoadError } from '@/components/LoadError';
 import { Button } from '@/components/Button';
 import { Chip } from '@/components/Chip';
 import { MapPopup, PinsMap } from '@/components/PinsMap';
@@ -200,10 +201,9 @@ export default function RequestsScreen() {
           {loadingFirst ? (
             <ActivityIndicator color={palette.primary} />
           ) : failed ? (
-            <Button
-              variant="secondary"
-              label={t('profile.retry')}
-              onPress={showAll ? all.reload : nearby.reload}
+            <LoadError
+              offline={showAll ? all.offline : nearby.offline}
+              onRetry={showAll ? all.reload : nearby.reload}
             />
           ) : (
             <Text className="py-6 text-center font-body text-base text-muted">
@@ -219,11 +219,7 @@ export default function RequestsScreen() {
           ) : null}
           {showAll && all.failed && all.items.length ? (
             <View className="px-5">
-              <Button
-                variant="secondary"
-                label={t('profile.retry')}
-                onPress={all.loadMore}
-              />
+              <LoadError offline={all.offline} onRetry={all.loadMore} />
             </View>
           ) : null}
           <Text className="px-5 text-center font-body text-xs text-muted">

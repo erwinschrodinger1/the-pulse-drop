@@ -79,6 +79,9 @@ function RootNavigator() {
           <Stack.Screen name="request/[id]" />
           <Stack.Screen name="log-donation" />
           <Stack.Screen name="share-card" />
+          <Stack.Screen name="credits" />
+          <Stack.Screen name="rewards" />
+          <Stack.Screen name="legal/[doc]" />
           <Stack.Screen name="event/new" />
           <Stack.Screen name="event/[id]" />
         </Stack.Protected>

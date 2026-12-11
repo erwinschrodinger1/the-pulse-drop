@@ -92,9 +92,7 @@
       "pending": "Under review",
       "verified": "Verified",
       "rejected": "Not approved"
-    },
-    "loadFailed": "Couldn't load your profile. Pull down to try again.",
-    "retry": "Try again"
+    }
   },
   "eligibility": {
     "nextDonation": "Next donation",
@@ -130,8 +128,6 @@
       "gold": "Gold donor",
       "platinum": "Platinum donor"
     },
-    "toNext_one": "{{count}} more donation to {{level}}",
-    "toNext_other": "{{count}} more donations to {{level}}",
     "earned": "earned",
     "locked": "not earned yet",
     "badges": {
@@ -221,7 +217,11 @@
       "larger": "Larger"
     },
     "signOut": "Sign out",
-    "version": "Version {{version}}"
+    "version": "Version {{version}}",
+    "about": "About",
+    "terms": "Terms of Use",
+    "privacy": "Privacy Policy",
+    "howCredits": "How credits work"
   },
   "requests": {
     "title": "Requests",
@@ -249,7 +249,8 @@
       "pending": "Waiting for review",
       "approved": "Live",
       "rejected": "Taken down",
-      "cancelled": "Cancelled"
+      "cancelled": "Cancelled",
+      "fulfilled": "Fulfilled"
     },
     "moreDetails": "More details",
     "all": "All",
@@ -283,8 +284,12 @@
       "neededBy": "Pick a time in the future.",
       "hospitalName": "Enter the hospital name.",
       "photo": "Add a photo of the doctor's requisition.",
-      "save": "Couldn't submit the request. Try again."
-    }
+      "save": "Couldn't submit the request. Try again.",
+      "update": "Couldn't save your changes. The request may be closed.",
+      "unitsBelowDonors": "Units can't be fewer than the donors who already accepted."
+    },
+    "editTitle": "Edit request",
+    "saveChanges": "Save changes"
   },
   "requestDetail": {
     "title": "Request",
@@ -294,7 +299,8 @@
       "pending": "Waiting for our team to check",
       "approved": "✓ Posted by a verified person",
       "rejected": "Taken down by our team",
-      "cancelled": "Cancelled"
+      "cancelled": "Cancelled",
+      "fulfilled": "Fulfilled · thank you"
     },
     "for": "For",
     "viewRequisition": "View doctor's requisition",
@@ -325,7 +331,15 @@
     },
     "swipeToAccept": "Swipe to accept",
     "tapToAccept": "Or tap to accept",
-    "releaseAction": "Release my spot"
+    "releaseAction": "Release my spot",
+    "edit": "Edit request",
+    "markFulfilled": "We have enough blood",
+    "fulfilledConfirm": "Close this request?",
+    "fulfilledConfirmBody": "It leaves everyone's lists. Thank the donors who came!",
+    "markDonated": "Mark as donated",
+    "confirmDonated": "Did {{name}} donate?",
+    "confirmDonatedBody": "Confirming thanks them with 50 credits.",
+    "donated": "✓ Donated"
   },
   "donations": {
     "title": "My donations",
@@ -362,7 +376,8 @@
       "placeName": "Enter where you donated.",
       "duplicate": "This donation is already logged.",
       "save": "Couldn't save the donation. Try again."
-    }
+    },
+    "saveWithCredits": "Save donation · +{{count}} credits"
   },
   "share": {
     "request_one": "{{group}} blood needed: {{count}} unit at {{hospital}}, {{when}}. Can you help?",
@@ -481,5 +496,68 @@
     "send": "Send report",
     "done": "Reported · thanks, our team will review it",
     "failed": "Couldn't send the report. Try again."
+  },
+  "credits": {
+    "title": "Credits",
+    "amount_one": "{{formatted}} credit",
+    "amount_other": "{{formatted}} credits",
+    "toNext_one": "{{count}} more credit to {{level}}",
+    "toNext_other": "{{count}} more credits to {{level}}",
+    "howToEarn": "How to earn",
+    "history": "History",
+    "empty": "No credits yet. Log a donation or join a drive to start.",
+    "earn": {
+      "donation": "Log a donation (once every 3 months)",
+      "request_donation": "The family confirms you donated for their request",
+      "referral_accept": "Someone accepts a request through your link",
+      "drive_join": "Join a blood drive",
+      "drive_enrolment": "Someone joins a drive you organise",
+      "drive_referral": "Someone joins a drive through your link",
+      "verification": "Verify your identity (once)"
+    },
+    "reasons": {
+      "donation": "Donation",
+      "request_donation": "Family confirmed your donation",
+      "referral_accept": "Your link found a donor",
+      "drive_join": "Joined a drive",
+      "drive_enrolment": "Someone joined your drive",
+      "drive_referral": "Your link filled a drive spot",
+      "redemption": "Exchanged",
+      "verification": "Identity verified"
+    },
+    "note": "Credits have no cash value and can't be bought or sold. Partner offers are funded through their CSR: we're non-profit and never handle money.",
+    "howItWorks": "How credits work"
+  },
+  "rewards": {
+    "title": "Exchange credits",
+    "subtitle": "Use your credits for discounts from our health partners.",
+    "open": "Exchange credits",
+    "balance": "Your balance",
+    "yours": "Your rewards",
+    "offers": "Offers",
+    "empty": "No offers right now. Check back soon.",
+    "redeem": "Redeem",
+    "soldOut": "Sold out",
+    "needMore_one": "{{formatted}} more credit needed",
+    "needMore_other": "{{formatted}} more credits needed",
+    "confirm_one": "Redeem \"{{title}}\" for {{formatted}} credit?",
+    "confirm_other": "Redeem \"{{title}}\" for {{formatted}} credits?",
+    "showCode": "Show this code to {{partner}}. You can find it again under Your rewards.",
+    "done": "Done",
+    "errors": {
+      "unavailable": "This offer is no longer available.",
+      "sold_out": "This offer is sold out.",
+      "limit": "You've already redeemed this offer.",
+      "not_enough": "You don't have enough credits for this offer.",
+      "generic": "Couldn't redeem the offer. Try again."
+    }
+  },
+  "legal": {
+    "updated": "Last updated {{date}}"
+  },
+  "errors": {
+    "network": "You're offline or the connection is weak. Check your internet and try again.",
+    "load": "Couldn't load this. Try again.",
+    "retry": "Try again"
   }
 }

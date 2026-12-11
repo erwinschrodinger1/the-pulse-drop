@@ -12,6 +12,7 @@ import { FormScreen } from '@/components/FormScreen';
 import { type LngLat, PinField } from '@/components/PinField';
 import { TextField } from '@/components/TextField';
 import { palette } from '@/constants/theme';
+import { isNetworkError } from '@/lib/errors';
 import {
   bannerUrl,
   createEvent,
@@ -153,8 +154,12 @@ export default function NewEventScreen() {
         ? updateEvent(existing, changes, banner)
         : createEvent(profile.id, changes, banner));
       router.back();
-    } catch {
-      setFormError(t(existing ? 'newEvent.errors.update' : 'newEvent.errors.save'));
+    } catch (e) {
+      setFormError(
+        isNetworkError(e)
+          ? t('errors.network')
+          : t(existing ? 'newEvent.errors.update' : 'newEvent.errors.save'),
+      );
       setSaving(false);
     }
   };

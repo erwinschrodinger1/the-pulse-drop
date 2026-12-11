@@ -14,6 +14,7 @@ import { Button } from '@/components/Button';
 import { FormScreen } from '@/components/FormScreen';
 import { TextField } from '@/components/TextField';
 import { palette } from '@/constants/theme';
+import { isNetworkError } from '@/lib/errors';
 import {
   avatarUrl,
   type BloodGroup,
@@ -101,8 +102,11 @@ export default function EditProfileScreen() {
         .renderAsync();
       const { uri } = await image.saveAsync({ compress: 0.7, format: SaveFormat.JPEG });
       setAvatarPath(await uploadAvatar(profile.id, avatarPath, uri));
-    } catch {
-      setErrors((e) => ({ ...e, photo: t('editProfile.errors.photo') }));
+    } catch (err) {
+      setErrors((e) => ({
+        ...e,
+        photo: isNetworkError(err) ? t('errors.network') : t('editProfile.errors.photo'),
+      }));
     } finally {
       setUploadingPhoto(false);
     }
@@ -143,7 +147,13 @@ export default function EditProfileScreen() {
     } catch (error) {
       const duplicatePhone = (error as { code?: string }).code === '23505';
       setFormError(
-        t(duplicatePhone ? 'editProfile.errors.phoneTaken' : 'editProfile.errors.save'),
+        isNetworkError(error)
+          ? t('errors.network')
+          : t(
+              duplicatePhone
+                ? 'editProfile.errors.phoneTaken'
+                : 'editProfile.errors.save',
+            ),
       );
       setSaving(false);
     }

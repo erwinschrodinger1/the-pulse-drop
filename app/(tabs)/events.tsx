@@ -12,12 +12,14 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { LoadError } from '@/components/LoadError';
 import { Button } from '@/components/Button';
 import { Chip } from '@/components/Chip';
 import { ConfirmSheet } from '@/components/ConfirmSheet';
 import { EventCard } from '@/components/EventCard';
 import { MapPopup, PinsMap } from '@/components/PinsMap';
 import { palette } from '@/constants/theme';
+import { isNetworkError } from '@/lib/errors';
 import { useSession } from '@/lib/auth';
 import {
   type BloodEvent,
@@ -68,8 +70,8 @@ export default function EventsScreen() {
     try {
       await (e.going ? leaveEvent(e.id, userId) : joinEvent(e.id));
       await (showAll ? all.reload() : nearby.reload());
-    } catch {
-      setError(t('events.errors.generic'));
+    } catch (e) {
+      setError(isNetworkError(e) ? t('errors.network') : t('events.errors.generic'));
     } finally {
       setBusy(undefined);
     }
@@ -255,10 +257,9 @@ export default function EventsScreen() {
             {loadingFirst ? (
               <ActivityIndicator color={palette.primary} />
             ) : failed ? (
-              <Button
-                variant="secondary"
-                label={t('profile.retry')}
-                onPress={showAll ? all.reload : nearby.reload}
+              <LoadError
+                offline={showAll ? all.offline : nearby.offline}
+                onRetry={showAll ? all.reload : nearby.reload}
               />
             ) : (
               <Text className="py-6 text-center font-body text-base text-muted">
@@ -274,11 +275,7 @@ export default function EventsScreen() {
             ) : null}
             {showAll && all.failed && all.items.length ? (
               <View className="px-5">
-                <Button
-                  variant="secondary"
-                  label={t('profile.retry')}
-                  onPress={all.loadMore}
-                />
+                <LoadError offline={all.offline} onRetry={all.loadMore} />
               </View>
             ) : null}
           </View>

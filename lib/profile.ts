@@ -2,6 +2,7 @@ import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 
 import { useSession } from '@/lib/auth';
+import { isNetworkError } from '@/lib/errors';
 import type { Database } from '@/lib/database.types';
 import { supabase } from '@/lib/supabase';
 
@@ -25,16 +26,18 @@ export function useProfile() {
   const { session } = useSession();
   const [profile, setProfile] = useState<Profile | null>(null);
   const [failed, setFailed] = useState(false);
+  const [offline, setOffline] = useState(false);
   const userId = session?.user.id;
 
   const reload = useCallback(async () => {
     if (!userId) return;
     const { data, error } = await supabase
       .from('profiles')
-      .select('*, eligibility_issues, next_eligible_on')
+      .select('*, eligibility_issues, next_eligible_on, credit_balance, credits_earned')
       .eq('id', userId)
       .single();
     setFailed(!!error);
+    setOffline(!!error && isNetworkError(error));
     if (data) setProfile(data);
   }, [userId]);
 
@@ -44,7 +47,7 @@ export function useProfile() {
     }, [reload]),
   );
 
-  return { profile, failed, reload };
+  return { profile, failed, offline, reload };
 }
 
 export async function updateProfile(id: string, patch: ProfileUpdate) {

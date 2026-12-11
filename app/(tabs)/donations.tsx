@@ -5,11 +5,13 @@ import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { LoadError } from '@/components/LoadError';
 import { Button } from '@/components/Button';
 import { ConfirmSheet } from '@/components/ConfirmSheet';
 import { EventCard } from '@/components/EventCard';
 import { RequestCard } from '@/components/RequestCard';
 import { palette } from '@/constants/theme';
+import { isNetworkError } from '@/lib/errors';
 import { deleteDonation, type Donation, useDonationHistory } from '@/lib/donations';
 import { useGoingEvents, useHostedHistory } from '@/lib/events';
 import { toIsoDate } from '@/lib/profile';
@@ -18,7 +20,7 @@ import type { BloodRequest } from '@/lib/requests';
 export default function DonationsScreen() {
   const { t, i18n } = useTranslation();
   const { top } = useSafeAreaInsets();
-  const { data, failed, reload } = useDonationHistory();
+  const { data, failed, offline, reload } = useDonationHistory();
   const going = useGoingEvents();
   const hosted = useHostedHistory();
   const [removing, setRemoving] = useState<Donation>();
@@ -36,7 +38,7 @@ export default function DonationsScreen() {
     return (
       <TabScreen top={top} title={t('donations.title')}>
         {failed ? (
-          <Button variant="secondary" label={t('profile.retry')} onPress={reload} />
+          <LoadError offline={offline} onRetry={reload} />
         ) : (
           <ActivityIndicator color={palette.primary} />
         )}
@@ -190,8 +192,10 @@ export default function DonationsScreen() {
           setError(undefined);
           try {
             await deleteDonation(removing.id);
-          } catch {
-            setError(t('donations.deleteFailed'));
+          } catch (e) {
+            setError(
+              isNetworkError(e) ? t('errors.network') : t('donations.deleteFailed'),
+            );
           }
           reload();
         }}

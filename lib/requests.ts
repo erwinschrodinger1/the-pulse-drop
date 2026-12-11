@@ -4,6 +4,7 @@ import * as Location from 'expo-location';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { useSession } from '@/lib/auth';
+import { isNetworkError } from '@/lib/errors';
 import type { Database } from '@/lib/database.types';
 import { supabase } from '@/lib/supabase';
 
@@ -16,7 +17,13 @@ export type BloodRequest = Row & {
   compatible: boolean;
   distance_km: number | null;
 };
-export type Contact = { name: string; phone: string | null; is_requester: boolean };
+export type Contact = {
+  name: string;
+  phone: string | null;
+  is_requester: boolean;
+  donor_id: string | null; // set on the family's view of their donors
+  confirmed: boolean; // the family confirmed this donor donated
+};
 
 export const urgencies: Urgency[] = ['critical', 'urgent', 'planned'];
 export const radiiKm = [5, 10, 30] as const;
@@ -30,6 +37,7 @@ export const FIELDS = '*,hospital_point,donor_count,accepted,compatible,distance
 export function useFocusLoad<T>(load: () => Promise<T>) {
   const [data, setData] = useState<T>();
   const [failed, setFailed] = useState(false);
+  const [offline, setOffline] = useState(false);
   const current = useRef(load);
   current.current = load;
   // A new query (e.g. another radius) starts empty rather than showing the old results,
@@ -44,8 +52,11 @@ export function useFocusLoad<T>(load: () => Promise<T>) {
       if (current.current !== load) return;
       setData(result);
       setFailed(false);
-    } catch {
-      if (current.current === load) setFailed(true);
+      setOffline(false);
+    } catch (e) {
+      if (current.current !== load) return;
+      setFailed(true);
+      setOffline(isNetworkError(e));
     }
   }, [load]);
   useFocusEffect(
@@ -53,7 +64,7 @@ export function useFocusLoad<T>(load: () => Promise<T>) {
       reload();
     }, [reload]),
   );
-  return { data, failed, reload };
+  return { data, failed, offline, reload };
 }
 
 const rows = <T>({ data, error }: { data: unknown; error: unknown }) => {
@@ -115,6 +126,7 @@ export function useNearestFirst<T>(
   const [done, setDone] = useState(false);
   const [loading, setLoading] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [offline, setOffline] = useState(false);
   const generation = useRef(0); // drops pages from before a filter change
 
   useEffect(() => {
@@ -131,8 +143,11 @@ export function useNearestFirst<T>(
         setItems((prev) => (from === 0 ? page : [...prev, ...page]));
         setDone(page.length < PAGE);
         setFailed(false);
-      } catch {
-        if (gen === generation.current) setFailed(true);
+      } catch (e) {
+        if (gen === generation.current) {
+          setFailed(true);
+          setOffline(isNetworkError(e));
+        }
       } finally {
         if (gen === generation.current) setLoading(false);
       }
@@ -158,6 +173,7 @@ export function useNearestFirst<T>(
     items,
     loading,
     failed,
+    offline,
     locating: active && here === undefined,
     reload,
     loadMore,
@@ -218,9 +234,11 @@ export function useMyRequests() {
   );
 }
 
-export function useRequest(id: string) {
+// No id (a new request) loads nothing.
+export function useRequest(id?: string) {
   return useFocusLoad(
     useCallback(async () => {
+      if (!id) return null;
       const [request, contacts] = await Promise.all([
         supabase.from('blood_requests').select(FIELDS).eq('id', id).single(),
         supabase.rpc('request_contacts', { request: id }),
@@ -245,6 +263,30 @@ export async function releaseRequest(id: string) {
 
 export async function cancelRequest(id: string) {
   rows(await supabase.rpc('cancel_request', { request: id }));
+}
+
+// The family has enough blood: the request leaves everyone's lists.
+export async function closeRequest(id: string) {
+  rows(await supabase.rpc('close_request', { request: id }));
+}
+
+// The family confirms a donor gave blood; this earns the donor the request bonus.
+export async function confirmDonation(id: string, donorId: string) {
+  rows(await supabase.rpc('confirm_donation', { request: id, donor: donorId }));
+}
+
+export type RequestChanges = Omit<NewRequest, 'blood_group'>;
+
+// Throws with hint 'units_below_donors' if units drop below the donors who accepted.
+export async function updateRequest(id: string, changes: RequestChanges) {
+  const { data, error } = await supabase
+    .from('blood_requests')
+    .update(changes)
+    .eq('id', id)
+    .select('id');
+  if (error) throw error;
+  // Row security turns a refused edit (closed, not yours) into zero rows, not an error.
+  if (!data?.length) throw new Error('not_editable');
 }
 
 export type NewRequest = {
