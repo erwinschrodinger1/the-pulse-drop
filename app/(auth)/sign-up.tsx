@@ -1,11 +1,12 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Text } from 'react-native';
 
-import { FormScreen } from '@/components/FormScreen';
 import { Button } from '@/components/Button';
-import { GoogleButton } from '@/components/GoogleButton';
+import { useCaptcha } from '@/components/Captcha';
+import { FormScreen } from '@/components/FormScreen';
+import { SocialSignIn } from '@/components/SocialSignIn';
+import { TermsConsent } from '@/components/TermsConsent';
 import { TextField } from '@/components/TextField';
 import { authErrorKey } from '@/lib/auth';
 import { supabase } from '@/lib/supabase';
@@ -19,6 +20,7 @@ export default function SignUpScreen() {
   const [errors, setErrors] = useState<Record<string, string | undefined>>({});
   const [formError, setFormError] = useState<string>();
   const [busy, setBusy] = useState(false);
+  const { captcha, take } = useCaptcha();
 
   const submit = async () => {
     const next = {
@@ -31,24 +33,34 @@ export default function SignUpScreen() {
 
     setBusy(true);
     setFormError(undefined);
-    const { error } = await supabase.auth.signUp({
+    const { data, error } = await supabase.auth.signUp({
       email: email.trim(),
       password,
-      options: { data: { full_name: fullName.trim() } },
+      // Signing up means accepting the terms shown under the form.
+      options: {
+        data: { full_name: fullName.trim(), accepted_terms: true },
+        captchaToken: await take(),
+      },
     });
     setBusy(false);
     if (error) return setFormError(t(authErrorKey(error)));
+    // An email that already has a confirmed account gets a look-alike user with no identities
+    // and no email is sent, so waiting for a code would never end.
+    if (data.user?.identities?.length === 0)
+      return setFormError(t(authErrorKey({ code: 'user_repeated_signup' })));
     router.push({ pathname: '/verify', params: { email: email.trim(), type: 'signup' } });
   };
 
   return (
     <FormScreen
+      icon="person-add-outline"
       title={t('auth.signUp.title')}
       subtitle={t('auth.signUp.subtitle')}
       error={formError}
     >
       <TextField
         label={t('auth.fields.fullName')}
+        icon="person-outline"
         value={fullName}
         onChangeText={setFullName}
         autoComplete="name"
@@ -57,6 +69,7 @@ export default function SignUpScreen() {
       />
       <TextField
         label={t('auth.fields.email')}
+        icon="mail-outline"
         value={email}
         onChangeText={setEmail}
         autoCapitalize="none"
@@ -67,6 +80,7 @@ export default function SignUpScreen() {
       />
       <TextField
         label={t('auth.fields.password')}
+        icon="lock-closed-outline"
         value={password}
         onChangeText={setPassword}
         secureTextEntry
@@ -74,14 +88,15 @@ export default function SignUpScreen() {
         textContentType="newPassword"
         error={errors.password}
       />
+      {captcha}
       <Button label={t('auth.signUp.submit')} onPress={submit} loading={busy} />
-      <Text className="text-center font-body text-sm text-muted">{t('common.or')}</Text>
-      <GoogleButton onError={setFormError} />
+      <SocialSignIn onError={setFormError} />
       <Button
         variant="link"
         label={t('auth.signUp.haveAccount')}
         onPress={() => router.replace('/sign-in')}
       />
+      <TermsConsent />
     </FormScreen>
   );
 }

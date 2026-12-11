@@ -473,8 +473,9 @@
     // },
   },
 
+  // Local log analytics is off to save memory on dev machines; logs still go to the terminal.
   "analytics": {
-    "enabled": true,
+    "enabled": false,
     "port": 54337,
     // Configure one of the supported backends: `postgres`, `bigquery`.
     "backend": "postgres"
@@ -501,6 +502,32 @@
       // formatted with uppercase keywords, indent 2, max width 180, trailing commas,
       // and column/key alignment. Set to "null" to emit raw, unformatted SQL.
       // "format_options": "{\"keywordCase\":\"upper\",\"indent\":2,\"maxWidth\":180,\"commaStyle\":\"trailing\"}",
+    }
+  },
+
+  // The hosted project. Only the email templates are managed from this file; everything else
+  // below mirrors what is set in the dashboard so `supabase config push` leaves it as is.
+  "remotes": {
+    "production": {
+      "project_id": "dqvuppomssjqnebtjaoi",
+      "auth": {
+        "site_url": "https://thepulsedrop.nirjalbhurtel.com.np",
+        "additional_redirect_urls": ["the-pulse-drop://**"],
+        "minimum_password_length": 8,
+        "email": { "max_frequency": "1m0s" },
+        "mfa": { "totp": { "enroll_enabled": true, "verify_enabled": true } },
+        "sms": { "enable_confirmations": true },
+        // Bot check on sign-up, sign-in, email codes and resets. The app sends tokens once
+        // EXPO_PUBLIC_TURNSTILE_SITE_KEY is set; push this only after that build is out, or
+        // older builds can no longer sign in. Needs SUPABASE_AUTH_CAPTCHA_SECRET in the shell.
+        "captcha": {
+          "enabled": true,
+          "provider": "turnstile",
+          "secret": "env(SUPABASE_AUTH_CAPTCHA_SECRET)"
+        }
+      },
+      "db": { "pooler": { "default_pool_size": 15, "max_client_conn": 200 } },
+      "storage": { "vector": { "enabled": false } }
     }
   }
 }

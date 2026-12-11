@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "308833901254",
+    "project_id": "the-pulse-drop",
+    "storage_bucket": "the-pulse-drop.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:308833901254:android:cf346298c604a2b9c115c7",
+        "android_client_info": {
+          "package_name": "com.thepulsedrop"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBtJ4xrKyDS1zcAnaR0Y_V5eFOVx2k7xik"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

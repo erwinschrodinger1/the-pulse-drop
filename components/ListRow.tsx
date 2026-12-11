@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import type { ReactNode } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 
 import { palette } from '@/constants/theme';
 
@@ -10,15 +10,25 @@ type Props = {
   onPress?: () => void;
   tone?: 'default' | 'danger';
   first?: boolean;
+  // Shows a spinner and ignores taps until the action finishes.
+  loading?: boolean;
 };
 
-export function ListRow({ label, value, onPress, tone = 'default', first }: Props) {
+export function ListRow({
+  label,
+  value,
+  onPress,
+  tone = 'default',
+  first,
+  loading,
+}: Props) {
   return (
     <Pressable
       accessibilityRole={onPress ? 'button' : undefined}
+      accessibilityState={{ busy: !!loading, disabled: !onPress || !!loading }}
       onPress={onPress}
-      disabled={!onPress}
-      className={`min-h-12 flex-row items-center gap-3 px-4 py-2 active:bg-bg ${first ? '' : 'border-t border-line'}`}
+      disabled={!onPress || loading}
+      className={`min-h-12 flex-row items-center gap-3 px-4 py-2 active:bg-bg ${first ? '' : 'border-t border-line'} ${loading ? 'opacity-60' : ''}`}
     >
       <Text
         className={`flex-1 font-body-semibold text-base ${tone === 'danger' ? 'text-coral' : 'text-ink'}`}
@@ -30,7 +40,12 @@ export function ListRow({ label, value, onPress, tone = 'default', first }: Prop
       ) : (
         value
       )}
-      {onPress && tone !== 'danger' ? (
+      {loading ? (
+        <ActivityIndicator
+          size="small"
+          color={tone === 'danger' ? palette.coral : palette.muted}
+        />
+      ) : onPress && tone !== 'danger' ? (
         <Ionicons name="chevron-forward" size={18} color={palette.muted} />
       ) : null}
     </Pressable>

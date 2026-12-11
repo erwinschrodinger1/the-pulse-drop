@@ -17,7 +17,7 @@
   },
   "welcome": {
     "title": "when someone nearby needs blood, you'll know first.",
-    "body": "Every request is checked by a person before it reaches you. Your phone number stays private until you choose to help.",
+    "body": "Every request comes from a verified person. Your phone number stays private until you choose to help.",
     "getStarted": "Get started",
     "haveAccount": "I already have an account",
     "logoLabel": "the pulse drop logo"
@@ -44,6 +44,9 @@
       "noAccount": "New here? Create an account"
     },
     "google": "Continue with Google",
+    "facebook": "Continue with Facebook",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
     "verify": {
       "title": "Check your email",
       "subtitle": "We sent a 6-digit code to {{email}}.",
@@ -76,8 +79,24 @@
       "weak_password": "Choose a stronger password.",
       "over_email_send_rate_limit": "Too many emails sent. Wait a minute and try again.",
       "same_password": "Your new password must be different.",
+      "no_account": "There's no account with this email yet. Create an account or continue with Google or Facebook.",
+      "email_address_invalid": "That email address can't be used. Check it and try again.",
+      "email_address_not_authorized": "We can't send email to this address yet. Try another email or continue with Google or Facebook.",
+      "signup_disabled": "New sign-ups are paused right now. Please try again later.",
+      "email_provider_disabled": "This sign-in method is turned off right now. Try another way to sign in.",
+      "over_request_rate_limit": "Too many attempts. Wait a few minutes and try again.",
+      "user_banned": "This account has been suspended. Contact us if you think this is a mistake.",
+      "access_denied": "Sign-in was cancelled. Try again when you're ready.",
+      "oauth_expired": "The sign-in was interrupted or took too long. Please try again.",
+      "provider_no_email": "Your Facebook account doesn't share an email address. Add one in Facebook, or sign up with email or Google.",
       "network": "Can't reach the server. Check your internet connection and try again.",
-      "email_send": "We couldn't send the email right now. Please try again in a few minutes."
+      "email_send": "We couldn't send the email right now. Please try again in a few minutes.",
+      "captcha_failed": "The security check didn't finish. Wait a moment and try again."
+    },
+    "consent": {
+      "before": "By continuing you agree to our ",
+      "and": " and ",
+      "after": "."
     }
   },
   "language": {
@@ -559,5 +578,33 @@
     "network": "You're offline or the connection is weak. Check your internet and try again.",
     "load": "Couldn't load this. Try again.",
     "retry": "Try again"
+  },
+  "account": {
+    "delete": "Delete account",
+    "deleting": "Deleting your account…",
+    "deleteTitle": "Delete your account?",
+    "deleteBody": "This permanently deletes your profile, documents and photos, donation history, credits and rewards, and the requests and drives you posted. It can't be undone.",
+    "deleteConfirm": "Delete my account",
+    "deleteFailed": "Couldn't delete your account. Try again, or write to us."
+  },
+  "notifications": {
+    "title": "Notifications",
+    "cardTitle": "Get alerts when someone nearby needs blood",
+    "cardBody": "We'll only alert you about requests you can help with, drives near you and updates on your own requests.",
+    "turnOn": "Turn on alerts",
+    "openSettings": "Allow notifications in Settings",
+    "on": "Alerts are on",
+    "requests": "Blood requests near me",
+    "requestsHint": "When someone nearby needs a blood group you can give.",
+    "within": "Alert me for requests within",
+    "onlyMyGroups": "Only blood groups I can give to",
+    "onlyMyGroupsHint": "Turn off to hear about every request nearby and help spread the word.",
+    "updates": "Updates on my requests and donations",
+    "updatesHint": "Donors accepting, families confirming, verification results.",
+    "drives": "Blood drives near me",
+    "drivesHint": "When a new drive is posted within your alert distance.",
+    "reminders": "Reminders",
+    "remindersHint": "The day before a drive you joined, and when you can donate again.",
+    "saveFailed": "Couldn't save that change. Try again."
   }
 }

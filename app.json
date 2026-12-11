@@ -26,6 +26,14 @@
           "imageWidth": 64,
           "backgroundColor": "#F6F8FC"
         }
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/notification-icon.png",
+          "color": "#2F6FE8",
+          "defaultChannel": "alerts"
+        }
       ]
     ],
     "experiments": {
@@ -47,6 +55,7 @@
     },
     "android": {
       "package": "com.thepulsedrop",
+      "googleServicesFile": "./google-services.json",
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#F6F8FC"

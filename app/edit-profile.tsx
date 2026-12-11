@@ -11,9 +11,11 @@ import { ActivityIndicator, Pressable, Switch, Text, View } from 'react-native';
 import { Avatar } from '@/components/Avatar';
 import { BloodGroupPicker } from '@/components/BloodGroupPicker';
 import { Button } from '@/components/Button';
+import { ConfirmSheet } from '@/components/ConfirmSheet';
 import { FormScreen } from '@/components/FormScreen';
 import { TextField } from '@/components/TextField';
 import { palette } from '@/constants/theme';
+import { deleteAccount } from '@/lib/account';
 import { isNetworkError } from '@/lib/errors';
 import {
   avatarUrl,
@@ -43,6 +45,7 @@ export default function EditProfileScreen() {
   const [errors, setErrors] = useState<Record<string, string | undefined>>({});
   const [formError, setFormError] = useState<string>();
   const [saving, setSaving] = useState(false);
+  const [deleting, setDeleting] = useState<'ask' | 'busy'>();
   const [loaded, setLoaded] = useState(false);
 
   // Fill the form once; later focus refreshes must not overwrite what the user is typing.
@@ -297,6 +300,37 @@ export default function EditProfileScreen() {
       </View>
 
       <Button label={t('editProfile.save')} onPress={save} loading={saving} />
+
+      <Pressable
+        accessibilityRole="button"
+        disabled={deleting === 'busy'}
+        onPress={() => setDeleting('ask')}
+        className="h-12 items-center justify-center"
+      >
+        <Text className="font-body-semibold text-base text-coral">
+          {deleting === 'busy' ? t('account.deleting') : t('account.delete')}
+        </Text>
+      </Pressable>
+      <ConfirmSheet
+        visible={deleting === 'ask'}
+        title={t('account.deleteTitle')}
+        body={t('account.deleteBody')}
+        confirmLabel={t('account.deleteConfirm')}
+        onConfirm={async () => {
+          setDeleting('busy');
+          setFormError(undefined);
+          try {
+            // Signing out moves the app to the welcome screen by itself.
+            await deleteAccount(profile.id);
+          } catch (e) {
+            setFormError(
+              isNetworkError(e) ? t('errors.network') : t('account.deleteFailed'),
+            );
+            setDeleting(undefined);
+          }
+        }}
+        onClose={() => setDeleting((d) => (d === 'ask' ? undefined : d))}
+      />
     </FormScreen>
   );
 }

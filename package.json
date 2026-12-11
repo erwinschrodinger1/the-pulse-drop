@@ -14,7 +14,9 @@
     "db:start": "supabase start",
     "db:reset": "supabase db reset",
     "db:test": "supabase test db",
-    "db:types": "supabase gen types typescript --local > lib/database.types.ts"
+    "db:types": "supabase gen types typescript --local > lib/database.types.ts",
+    "website:build": "node website/build.mjs",
+    "website:deploy": "npm run website:build && tar -C website/dist -czf - . | ssh $DEPLOY_HOST 'rm -rf ~/thepulsedrop/site.new && mkdir -p ~/thepulsedrop/site.new && tar -C ~/thepulsedrop/site.new -xzf - && rm -rf ~/thepulsedrop/site && mv ~/thepulsedrop/site.new ~/thepulsedrop/site'"
   },
   "lint-staged": {
     "*.{ts,tsx,js,jsx}": [
@@ -49,6 +51,7 @@
     "expo-linking": "~8.0.12",
     "expo-localization": "~17.0.9",
     "expo-location": "~19.0.8",
+    "expo-notifications": "~0.32.17",
     "expo-router": "~6.0.24",
     "expo-secure-store": "~15.0.8",
     "expo-sharing": "~14.0.8",
@@ -72,6 +75,7 @@
     "react-native-url-polyfill": "^3.0.0",
     "react-native-view-shot": "4.0.3",
     "react-native-web": "^0.21.0",
+    "react-native-webview": "13.15.0",
     "react-native-worklets": "0.5.1"
   },
   "devDependencies": {

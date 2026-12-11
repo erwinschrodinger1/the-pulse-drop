@@ -6,6 +6,7 @@ import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-nati
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { LoadError } from '@/components/LoadError';
+import { AlertsCard } from '@/components/AlertsCard';
 import { EligibilityCard } from '@/components/EligibilityCard';
 import { LevelProgress } from '@/components/LevelProgress';
 import { RequestCard } from '@/components/RequestCard';
@@ -86,7 +87,10 @@ export default function HomeScreen() {
           <Text className="font-display text-3xl text-ink">{firstName}</Text>
         </View>
         {profile ? (
-          <EligibilityCard profile={profile} />
+          <>
+            <EligibilityCard profile={profile} />
+            <AlertsCard />
+          </>
         ) : failed ? (
           <LoadError offline={offline} onRetry={reload} />
         ) : (

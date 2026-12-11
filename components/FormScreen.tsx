@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import type { ReactNode } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   KeyboardAvoidingView,
@@ -14,10 +14,16 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { palette } from '@/constants/theme';
 
-type Props = { title: string; subtitle?: string; error?: string; children: ReactNode };
+type Props = {
+  title: string;
+  subtitle?: string;
+  error?: string;
+  icon?: ComponentProps<typeof Ionicons>['name'];
+  children: ReactNode;
+};
 
 // Shared frame for form screens: back button, title, error banner, keyboard handling.
-export function FormScreen({ title, subtitle, error, children }: Props) {
+export function FormScreen({ title, subtitle, error, icon, children }: Props) {
   const { t } = useTranslation();
   const { top, bottom } = useSafeAreaInsets();
 
@@ -44,18 +50,24 @@ export function FormScreen({ title, subtitle, error, children }: Props) {
           </Pressable>
         ) : null}
         <View className="gap-2">
+          {icon ? (
+            <View className="mb-2 h-14 w-14 items-center justify-center rounded-2xl bg-peri">
+              <Ionicons name={icon} size={28} color={palette.primary} />
+            </View>
+          ) : null}
           <Text className="font-display text-3xl text-ink">{title}</Text>
           {subtitle ? (
             <Text className="font-body text-base text-muted">{subtitle}</Text>
           ) : null}
         </View>
         {error ? (
-          <Text
+          <View
             accessibilityLiveRegion="polite"
-            className="rounded-xl bg-coral-tint px-4 py-3 font-body text-sm text-coral"
+            className="flex-row items-start gap-2.5 rounded-xl bg-coral-tint px-4 py-3"
           >
-            {error}
-          </Text>
+            <Ionicons name="alert-circle" size={18} color={palette.coral} />
+            <Text className="flex-1 font-body text-sm text-coral">{error}</Text>
+          </View>
         ) : null}
         <View className="gap-4">{children}</View>
       </ScrollView>

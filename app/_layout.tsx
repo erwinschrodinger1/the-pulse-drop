@@ -15,8 +15,9 @@ import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AnimatedSplash } from '@/components/AnimatedSplash';
+import { SignedInEffects } from '@/components/SignedInEffects';
 import { palette, themeVars } from '@/constants/theme';
-import { SessionProvider, skipAuth, useSession } from '@/lib/auth';
+import { SessionProvider, useSession } from '@/lib/auth';
 import { restoreLanguage } from '@/lib/i18n';
 import { restoreTextSize, textSizes, useTextSize } from '@/lib/textSize';
 
@@ -32,7 +33,7 @@ export default function RootLayout() {
 
 function RootNavigator() {
   const { session, loading } = useSession();
-  const signedIn = !!session || skipAuth;
+  const signedIn = !!session;
   const { top } = useSafeAreaInsets();
   const [fontsLoaded, fontError] = useFonts({
     Manrope_700Bold,
@@ -81,13 +82,15 @@ function RootNavigator() {
           <Stack.Screen name="share-card" />
           <Stack.Screen name="credits" />
           <Stack.Screen name="rewards" />
-          <Stack.Screen name="legal/[doc]" />
+          <Stack.Screen name="notification-settings" />
           <Stack.Screen name="event/new" />
           <Stack.Screen name="event/[id]" />
         </Stack.Protected>
         <Stack.Protected guard={!signedIn}>
           <Stack.Screen name="(auth)" />
         </Stack.Protected>
+        {/* Readable before signing up. */}
+        <Stack.Screen name="legal/[doc]" />
       </Stack>
       {/* Android draws edge to edge: cover the status bar so scrolled content never shows under it. */}
       <View
@@ -96,6 +99,7 @@ function RootNavigator() {
         className="bg-bg"
       />
       {/* Launch animation over the app; it removes itself when finished. */}
+      {session ? <SignedInEffects userId={session.user.id} /> : null}
       {!introDone ? <AnimatedSplash onDone={() => setIntroDone(true)} /> : null}
     </View>
   );

@@ -26,3 +26,12 @@ android
 
 # local env overrides
 .env*.local
+
+# Local credentials; never commit or upload with EAS builds.
+google-account.txt
+
+# Built website (npm run website:build)
+website/dist/
+
+# Firebase service-account keys (server-side secret)
+*-firebase-adminsdk-*.json

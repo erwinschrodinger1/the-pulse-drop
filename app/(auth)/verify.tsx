@@ -5,6 +5,7 @@ import { Text } from 'react-native';
 
 import { FormScreen } from '@/components/FormScreen';
 import { Button } from '@/components/Button';
+import { useCaptcha } from '@/components/Captcha';
 import { TextField } from '@/components/TextField';
 import { authErrorKey } from '@/lib/auth';
 import { supabase } from '@/lib/supabase';
@@ -27,6 +28,7 @@ export default function VerifyScreen() {
   const [formError, setFormError] = useState<string>();
   const [notice, setNotice] = useState<string>();
   const [busy, setBusy] = useState<'verify' | 'resend'>();
+  const { captcha, take } = useCaptcha();
 
   const verify = async () => {
     if (!isCode(code)) return setCodeError(t('auth.validation.code'));
@@ -44,14 +46,15 @@ export default function VerifyScreen() {
     setBusy('resend');
     setFormError(undefined);
     setNotice(undefined);
+    const captchaToken = await take();
     const { error } =
       type === 'signup'
-        ? await supabase.auth.resend({ type: 'signup', email })
+        ? await supabase.auth.resend({ type: 'signup', email, options: { captchaToken } })
         : type === 'recovery'
-          ? await supabase.auth.resetPasswordForEmail(email)
+          ? await supabase.auth.resetPasswordForEmail(email, { captchaToken })
           : await supabase.auth.signInWithOtp({
               email,
-              options: { shouldCreateUser: false },
+              options: { shouldCreateUser: false, captchaToken },
             });
     setBusy(undefined);
     if (error) setFormError(t(authErrorKey(error)));
@@ -79,6 +82,7 @@ export default function VerifyScreen() {
         onPress={verify}
         loading={busy === 'verify'}
       />
+      {captcha}
       <Button
         variant="link"
         label={t('auth.verify.resend')}

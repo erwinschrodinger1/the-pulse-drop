@@ -128,7 +128,7 @@ const en: Record<LegalDoc, Document> = {
       {
         heading: 'How long we keep it',
         paragraphs: [
-          'We keep your data while your account is active. When you delete your account, your profile, documents, activity and credits are deleted. Requests and drives you posted are removed with it.',
+          'We keep your data while your account is active. When you delete your account, your profile, documents, photos, activity and credits are deleted, and requests and drives you posted are removed with it.',
         ],
       },
       {
@@ -136,7 +136,8 @@ const en: Record<LegalDoc, Document> = {
         bullets: [
           'Edit your profile at any time, and turn off availability to stop appearing to requests.',
           "Turn location permission off in your phone's settings; you can still place pins by hand.",
-          `To get a copy of your data or delete your account, write to ${CONTACT_EMAIL}.`,
+          'Delete your account at any time from Edit profile. This removes your profile, documents, photos and activity.',
+          `To get a copy of your data, write to ${CONTACT_EMAIL}.`,
         ],
       },
       {
@@ -333,7 +334,8 @@ const ne: Record<LegalDoc, Document> = {
         bullets: [
           'प्रोफाइल जुनसुकै बेला सम्पादन गर्नुहोस्, र अनुरोधमा नदेखिन उपलब्धता बन्द गर्नुहोस्।',
           'फोनको सेटिङमा स्थान अनुमति बन्द गर्न सक्नुहुन्छ; पिन हातैले राख्न सकिन्छ।',
-          `आफ्नो डाटाको प्रति लिन वा खाता मेटाउन ${CONTACT_EMAIL} मा लेख्नुहोस्।`,
+          'प्रोफाइल सम्पादनबाट जुनसुकै बेला खाता मेटाउन सक्नुहुन्छ। यसले प्रोफाइल, कागजात, फोटो र गतिविधि हटाउँछ।',
+          `आफ्नो डाटाको प्रति लिन ${CONTACT_EMAIL} मा लेख्नुहोस्।`,
         ],
       },
       {

@@ -408,7 +408,14 @@ export type Database = {
           kyc_status: Database['public']['Enums']['kyc_status'];
           language: string;
           last_donated_at: string | null;
+          notify_any_group: boolean;
+          notify_drives: boolean;
+          notify_radius_km: number;
+          notify_reminders: boolean;
+          notify_requests: boolean;
+          notify_updates: boolean;
           phone: string | null;
+          terms_accepted_at: string | null;
           updated_at: string;
           weight_kg: number | null;
           credit_balance: number | null;
@@ -435,7 +442,14 @@ export type Database = {
           kyc_status?: Database['public']['Enums']['kyc_status'];
           language?: string;
           last_donated_at?: string | null;
+          notify_any_group?: boolean;
+          notify_drives?: boolean;
+          notify_radius_km?: number;
+          notify_reminders?: boolean;
+          notify_requests?: boolean;
+          notify_updates?: boolean;
           phone?: string | null;
+          terms_accepted_at?: string | null;
           updated_at?: string;
           weight_kg?: number | null;
         };
@@ -453,11 +467,48 @@ export type Database = {
           kyc_status?: Database['public']['Enums']['kyc_status'];
           language?: string;
           last_donated_at?: string | null;
+          notify_any_group?: boolean;
+          notify_drives?: boolean;
+          notify_radius_km?: number;
+          notify_reminders?: boolean;
+          notify_requests?: boolean;
+          notify_updates?: boolean;
           phone?: string | null;
+          terms_accepted_at?: string | null;
           updated_at?: string;
           weight_kg?: number | null;
         };
         Relationships: [];
+      };
+      push_tokens: {
+        Row: {
+          platform: string | null;
+          token: string;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          platform?: string | null;
+          token: string;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          platform?: string | null;
+          token?: string;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'push_tokens_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
       };
       redemptions: {
         Row: {
@@ -561,6 +612,33 @@ export type Database = {
           },
         ];
       };
+      request_alerts: {
+        Row: {
+          request_id: string;
+          ring_km: number;
+          sent_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          request_id: string;
+          ring_km: number;
+          sent_at?: string;
+        };
+        Update: {
+          request_id?: string;
+          ring_km?: number;
+          sent_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'request_alerts_request_id_fkey';
+            columns: ['request_id'];
+            isOneToOne: false;
+            referencedRelation: 'blood_requests';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       request_donors: {
         Row: {
           confirmed_at: string | null;
@@ -618,6 +696,7 @@ export type Database = {
         Args: { referrer?: string; request: string };
         Returns: undefined;
       };
+      accept_terms: { Args: Record<PropertyKey, never>; Returns: undefined };
       accepted: {
         Args: {
           r: Omit<
@@ -626,6 +705,16 @@ export type Database = {
           >;
         };
         Returns: boolean;
+      };
+      alert_request_ring: {
+        Args: {
+          r: Omit<
+            Database['public']['Tables']['blood_requests']['Row'],
+            Database['public']['Tables']['blood_requests']['ComputedFields']
+          >;
+          ring: number;
+        };
+        Returns: undefined;
       };
       award_donation: {
         Args: {
@@ -692,6 +781,7 @@ export type Database = {
         };
         Returns: number;
       };
+      delete_account: { Args: Record<PropertyKey, never>; Returns: undefined };
       distance_km: {
         Args: {
           r: Omit<
@@ -743,6 +833,7 @@ export type Database = {
           isSetofReturn: true;
         };
       };
+      expand_request_alerts: { Args: Record<PropertyKey, never>; Returns: undefined };
       going: {
         Args: {
           e: Omit<
@@ -837,6 +928,7 @@ export type Database = {
         };
         Returns: string;
       };
+      npt: { Args: { ts: string }; Returns: string };
       redeem_offer: {
         Args: { offer: string };
         Returns: {
@@ -855,7 +947,13 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      register_push_token: {
+        Args: { platform: string; token: string };
+        Returns: undefined;
+      };
       release_request: { Args: { request: string }; Returns: undefined };
+      remind_drives: { Args: Record<PropertyKey, never>; Returns: undefined };
+      remind_eligible: { Args: Record<PropertyKey, never>; Returns: undefined };
       request_contacts: {
         Args: { request: string };
         Returns: {
@@ -890,10 +988,15 @@ export type Database = {
           isSetofReturn: true;
         };
       };
+      send_push: {
+        Args: { body: Json; data?: Json; title: Json; users: string[] };
+        Returns: undefined;
+      };
       submit_kyc: {
         Args: Record<PropertyKey, never>;
         Returns: Database['public']['Enums']['kyc_status'];
       };
+      unregister_push_token: { Args: { token: string }; Returns: undefined };
       venue_point: {
         Args: {
           e: Omit<

@@ -4,3 +4,5 @@
 supabase/.temp/
 graphify-out/
 .claude/
+website/dist
+google-services.json

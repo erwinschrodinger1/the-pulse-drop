@@ -1,21 +1,38 @@
 import Constants from 'expo-constants';
 import { router } from 'expo-router';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
 import { FormScreen } from '@/components/FormScreen';
 import { LanguagePicker } from '@/components/LanguagePicker';
 import { ListGroup, ListRow } from '@/components/ListRow';
-import { supabase } from '@/lib/supabase';
+import { signOut } from '@/lib/auth';
 import { setTextSize, type TextSize, textSizes, useTextSize } from '@/lib/textSize';
 
 export default function SettingsScreen() {
   const { t } = useTranslation();
+  const [signingOut, setSigningOut] = useState(false);
+
+  // The root layout moves to the welcome screen once the session is gone.
+  const onSignOut = async () => {
+    setSigningOut(true);
+    try {
+      await signOut();
+    } finally {
+      setSigningOut(false);
+    }
+  };
+
   return (
     <FormScreen title={t('settings.title')}>
       <ListGroup>
         <ListRow first label={t('settings.language')} value={<LanguagePicker />} />
         <ListRow label={t('settings.textSize')} value={<TextSizePicker />} />
+        <ListRow
+          label={t('notifications.title')}
+          onPress={() => router.push('/notification-settings')}
+        />
       </ListGroup>
       <ListGroup title={t('settings.about')}>
         <ListRow
@@ -43,7 +60,8 @@ export default function SettingsScreen() {
           first
           tone="danger"
           label={t('settings.signOut')}
-          onPress={() => supabase.auth.signOut()}
+          loading={signingOut}
+          onPress={onSignOut}
         />
       </ListGroup>
       <Text className="text-center font-body text-xs text-muted">
