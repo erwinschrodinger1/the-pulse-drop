@@ -13,7 +13,8 @@
     "home": "Home",
     "requests": "Requests",
     "events": "Events",
-    "profile": "Profile"
+    "profile": "Profile",
+    "donations": "Donations"
   },
   "welcome": {
     "title": "when someone nearby needs blood, you'll know first.",
@@ -278,6 +279,40 @@
     "swipeToAccept": "Swipe to accept",
     "tapToAccept": "Or tap to accept",
     "releaseAction": "Release my spot"
+  },
+  "donations": {
+    "title": "My donations",
+    "log": "Log a donation",
+    "upcoming": "Requests you're going to",
+    "toConfirm": "Did you donate?",
+    "acceptedFor": "You accepted · {{group}} · {{date}}",
+    "iDonated": "Yes, log this donation",
+    "history": "History",
+    "empty": "No donations logged yet.",
+    "delete": "Delete donation",
+    "deleteConfirm": "Delete this donation from your history?",
+    "deleteFailed": "Couldn't delete the donation. Try again."
+  },
+  "logDonation": {
+    "title": "Log a donation",
+    "subtitle": "Gave blood somewhere else? Add it so your next eligible date stays right.",
+    "where": "Where",
+    "places": {
+      "hospital": "Hospital",
+      "blood_drive": "Blood drive",
+      "blood_bank": "Blood bank"
+    },
+    "placeName": "Name of the place",
+    "placeNamePlaceholder": "Teaching Hospital, Maharajgunj",
+    "date": "Date",
+    "nextEligible": "Next eligible: {{date}}",
+    "nextEligibleHint": "3 months after this donation.",
+    "save": "Save donation",
+    "errors": {
+      "placeName": "Enter where you donated.",
+      "duplicate": "This donation is already logged.",
+      "save": "Couldn't save the donation. Try again."
+    }
   },
   "share": {
     "request_one": "{{group}} blood needed: {{count}} unit at {{hospital}}, {{when}}. Can you help?",

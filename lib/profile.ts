@@ -81,6 +81,10 @@ export function daysUntil(isoDate: string) {
   return Math.round((Date.UTC(y, m - 1, d) - start) / 86_400_000);
 }
 
+// Local calendar date as YYYY-MM-DD (toISOString would shift it to UTC).
+export const toIsoDate = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
 export const formatDate = (isoDate: string, language: string) =>
   new Date(`${isoDate}T00:00:00`).toLocaleDateString(language, {
     day: 'numeric',

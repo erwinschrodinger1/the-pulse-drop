@@ -3,9 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { Button } from '@/components/Button';
+import { COOLDOWN_DAYS } from '@/lib/donations';
 import { daysUntil, formatDate, type Profile } from '@/lib/profile';
-
-const COOLDOWN_DAYS = 90; // matches public.eligibility_issues
 
 export function EligibilityCard({ profile }: { profile: Profile }) {
   const { t, i18n } = useTranslation();

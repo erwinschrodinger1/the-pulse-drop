@@ -26,9 +26,13 @@ update public.profiles set
   blood_group = 'O+',
   date_of_birth = '1998-03-12',
   weight_kg = 68,
-  home_location = extensions.st_setsrid(extensions.st_makepoint(85.2814, 27.6933), 4326)::extensions.geography,
-  last_donated_at = '2026-10-04'
+  home_location = extensions.st_setsrid(extensions.st_makepoint(85.2814, 27.6933), 4326)::extensions.geography
 where id = 'd0000000-0000-4000-8000-000000000001';
+
+-- Donation history; the trigger sets last_donated_at from the latest one.
+insert into public.donations (donor_id, donated_on, place_type, place_name) values
+  ('d0000000-0000-4000-8000-000000000001', '2026-06-20', 'blood_drive', 'Thamel Youth Club Blood Camp'),
+  ('d0000000-0000-4000-8000-000000000001', '2026-10-04', 'hospital', 'Bir Hospital');
 
 -- Dev family: a verified requester (family@pulsedrop.test / pulsedrop-dev) with requests near the dev donor.
 insert into auth.users (

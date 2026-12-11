@@ -8,6 +8,7 @@ const tabs = [
   { name: 'index', title: 'tabs.home', icon: 'home-outline' },
   { name: 'requests', title: 'tabs.requests', icon: 'water-outline' },
   { name: 'events', title: 'tabs.events', icon: 'calendar-outline' },
+  { name: 'donations', title: 'tabs.donations', icon: 'heart-outline' },
   { name: 'profile', title: 'tabs.profile', icon: 'person-outline' },
 ] as const;
 

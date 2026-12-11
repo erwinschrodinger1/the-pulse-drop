@@ -9,6 +9,7 @@ import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Pressable, Switch, Text, View } from 'react-native';
 
 import { Avatar } from '@/components/Avatar';
+import { BloodGroupPicker } from '@/components/BloodGroupPicker';
 import { Button } from '@/components/Button';
 import { FormScreen } from '@/components/FormScreen';
 import { TextField } from '@/components/TextField';
@@ -16,15 +17,12 @@ import { palette } from '@/constants/theme';
 import {
   avatarUrl,
   type BloodGroup,
-  bloodGroups,
   formatDate,
+  toIsoDate,
   updateProfile,
   uploadAvatar,
   useProfile,
 } from '@/lib/profile';
-
-const toIsoDate = (d: Date) =>
-  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
 export default function EditProfileScreen() {
   const { t, i18n } = useTranslation();
@@ -200,27 +198,7 @@ export default function EditProfileScreen() {
             </Text>
           ) : null}
         </View>
-        <View className="flex-row flex-wrap gap-2">
-          {bloodGroups.map((group) => {
-            const selected = group === bloodGroup;
-            return (
-              <Pressable
-                key={group}
-                accessibilityRole="radio"
-                accessibilityState={{ selected, disabled: locked }}
-                disabled={locked}
-                onPress={() => setBloodGroup(group)}
-                className={`h-11 w-[22%] items-center justify-center rounded-xl ${selected ? 'bg-coral' : 'border border-line bg-surface'} ${locked && !selected ? 'opacity-50' : ''}`}
-              >
-                <Text
-                  className={`font-display text-base ${selected ? 'text-on-coral' : 'text-coral'}`}
-                >
-                  {group}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </View>
+        <BloodGroupPicker value={bloodGroup} onChange={setBloodGroup} disabled={locked} />
       </View>
 
       <View className="flex-row gap-3">
