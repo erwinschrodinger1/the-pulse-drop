@@ -30,12 +30,22 @@ export const FIELDS = '*,hospital_point,donor_count,accepted,compatible,distance
 export function useFocusLoad<T>(load: () => Promise<T>) {
   const [data, setData] = useState<T>();
   const [failed, setFailed] = useState(false);
+  const current = useRef(load);
+  current.current = load;
+  // A new query (e.g. another radius) starts empty rather than showing the old results,
+  // and late answers to an old query are dropped.
+  useEffect(() => {
+    setData(undefined);
+    setFailed(false);
+  }, [load]);
   const reload = useCallback(async () => {
     try {
-      setData(await load());
+      const result = await load();
+      if (current.current !== load) return;
+      setData(result);
       setFailed(false);
     } catch {
-      setFailed(true);
+      if (current.current === load) setFailed(true);
     }
   }, [load]);
   useFocusEffect(

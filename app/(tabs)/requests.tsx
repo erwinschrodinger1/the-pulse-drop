@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
-import { router } from 'expo-router';
-import { useState } from 'react';
+import { router, useNavigation } from 'expo-router';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   ActivityIndicator,
@@ -27,14 +27,29 @@ import {
   useNearbyRequests,
 } from '@/lib/requests';
 
+const DEFAULT_RADIUS = 10;
+
 export default function RequestsScreen() {
   const { t } = useTranslation();
   const { top } = useSafeAreaInsets();
   const { profile } = useProfile();
   const [mode, setMode] = useState<'list' | 'map'>('list');
-  const [radius, setRadius] = useState<number | 'all'>(10);
+  const [radius, setRadius] = useState<number | 'all'>(DEFAULT_RADIUS);
   const [compatibleOnly, setCompatibleOnly] = useState(true);
   const [todayOnly, setTodayOnly] = useState(false);
+  const [widenedFrom, setWidenedFrom] = useState<number | null>(null);
+  // Widening only happens on arrival; a distance picked by hand stays, even if it's empty.
+  const [autoWiden, setAutoWiden] = useState(true);
+  const navigation = useNavigation();
+  useEffect(
+    () =>
+      navigation.addListener('tabPress' as never, () => {
+        setRadius(DEFAULT_RADIUS);
+        setWidenedFrom(null);
+        setAutoWiden(true);
+      }),
+    [navigation],
+  );
   const showAll = radius === 'all';
   const nearby = useNearbyRequests(showAll ? 0 : radius);
   const all = useAllRequests(showAll, {
@@ -53,6 +68,22 @@ export default function RequestsScreen() {
   const requests = showAll ? all.items : nearbyRequests;
   const noHome = profile && !profile.home_location && !showAll;
 
+  // On arrival, nothing within this distance: step out to the next one (5 → 10 → 30 km → All),
+  // so the first view is never empty unless there are no open requests anywhere.
+  useEffect(() => {
+    if (!autoWiden || showAll || noHome || !nearby.data || nearbyRequests.length) return;
+    const next =
+      radiiKm[radiiKm.indexOf(radius as (typeof radiiKm)[number]) + 1] ?? 'all';
+    setWidenedFrom((from) => from ?? (radius as number));
+    setRadius(next);
+  }, [autoWiden, showAll, noHome, nearby.data, nearbyRequests.length, radius]);
+
+  const chooseRadius = (r: number | 'all') => {
+    setAutoWiden(false);
+    setWidenedFrom(null);
+    setRadius(r);
+  };
+
   const header = (
     <View className="gap-3 px-5" style={{ paddingTop: top + 12 }}>
       <View className="flex-row items-center justify-between">
@@ -69,6 +100,11 @@ export default function RequestsScreen() {
         </Pressable>
       </View>
       <Text className="font-body text-base text-muted">{t('requests.subtitle')}</Text>
+      {widenedFrom !== null ? (
+        <Text className="font-body text-sm text-primary">
+          {t('requests.widened', { km: widenedFrom })}
+        </Text>
+      ) : null}
       <ScrollView horizontal showsHorizontalScrollIndicator={false}>
         <View className="flex-row gap-2">
           <Chip
@@ -88,13 +124,13 @@ export default function RequestsScreen() {
               key={km}
               label={t('requests.km', { km })}
               selected={radius === km}
-              onPress={() => setRadius(km)}
+              onPress={() => chooseRadius(km)}
             />
           ))}
           <Chip
             label={t('requests.all')}
             selected={showAll}
-            onPress={() => setRadius('all')}
+            onPress={() => chooseRadius('all')}
           />
           <Chip
             label={t('requests.today')}

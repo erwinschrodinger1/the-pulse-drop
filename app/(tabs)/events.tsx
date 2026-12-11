@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
-import { router } from 'expo-router';
-import { useState } from 'react';
+import { router, useNavigation } from 'expo-router';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   ActivityIndicator,
@@ -41,6 +41,19 @@ export default function EventsScreen() {
   const [mode, setMode] = useState<'list' | 'map'>('list');
   const [radius, setRadius] = useState<number | 'all'>(EVENT_RADIUS_KM);
   const [when, setWhen] = useState<When>('any');
+  const [widenedFrom, setWidenedFrom] = useState<number | null>(null);
+  // Widening only happens on arrival; a distance picked by hand stays, even if it's empty.
+  const [autoWiden, setAutoWiden] = useState(true);
+  const navigation = useNavigation();
+  useEffect(
+    () =>
+      navigation.addListener('tabPress' as never, () => {
+        setRadius(EVENT_RADIUS_KM);
+        setWidenedFrom(null);
+        setAutoWiden(true);
+      }),
+    [navigation],
+  );
   const showAll = radius === 'all';
   const nearby = useNearbyEvents(showAll ? 0 : radius);
   const all = useAllEvents(showAll, when);
@@ -69,6 +82,22 @@ export default function EventsScreen() {
   const noHome = profile && !profile.home_location && !showAll;
   const toggleWhen = (w: When) => setWhen(when === w ? 'any' : w);
 
+  // On arrival, nothing within this distance: step out to the next one (5 → 10 → 30 km → All),
+  // so the first view is never empty unless there are no upcoming drives anywhere.
+  useEffect(() => {
+    if (!autoWiden || showAll || noHome || !nearby.data || events.length) return;
+    const next =
+      radiiKm[radiiKm.indexOf(radius as (typeof radiiKm)[number]) + 1] ?? 'all';
+    setWidenedFrom((from) => from ?? (radius as number));
+    setRadius(next);
+  }, [autoWiden, showAll, noHome, nearby.data, events.length, radius]);
+
+  const chooseRadius = (r: number | 'all') => {
+    setAutoWiden(false);
+    setWidenedFrom(null);
+    setRadius(r);
+  };
+
   const header = (
     <View className="gap-3 px-5" style={{ paddingTop: top + 12 }}>
       <View className="flex-row items-center justify-between">
@@ -87,6 +116,11 @@ export default function EventsScreen() {
       <Text className="font-body text-base text-muted">
         {showAll ? t('events.subtitleAll') : t('events.subtitle', { km: radius })}
       </Text>
+      {widenedFrom !== null ? (
+        <Text className="font-body text-sm text-primary">
+          {t('events.widened', { km: widenedFrom })}
+        </Text>
+      ) : null}
       <ScrollView horizontal showsHorizontalScrollIndicator={false}>
         <View className="flex-row gap-2">
           <Chip
@@ -99,13 +133,13 @@ export default function EventsScreen() {
               key={km}
               label={t('requests.km', { km })}
               selected={radius === km}
-              onPress={() => setRadius(km)}
+              onPress={() => chooseRadius(km)}
             />
           ))}
           <Chip
             label={t('requests.all')}
             selected={showAll}
-            onPress={() => setRadius('all')}
+            onPress={() => chooseRadius('all')}
           />
           <Chip
             label={t('requests.today')}

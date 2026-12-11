@@ -254,7 +254,8 @@
     "moreDetails": "More details",
     "all": "All",
     "allHint": "Every open request, nearest to you first.",
-    "emptyAll": "No open requests anywhere right now."
+    "emptyAll": "No open requests anywhere right now.",
+    "widened": "Nothing within {{km}} km, so showing requests farther away."
   },
   "newRequest": {
     "title": "Request blood",
@@ -427,7 +428,8 @@
     "endedShort": "Ended",
     "thisWeek": "This week",
     "subtitleAll": "Every upcoming drive, nearest to you first.",
-    "happeningNow": "Happening now"
+    "happeningNow": "Happening now",
+    "widened": "Nothing within {{km}} km, so showing drives farther away."
   },
   "newEvent": {
     "title": "Host a blood drive",
