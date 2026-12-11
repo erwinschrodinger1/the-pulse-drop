@@ -14,6 +14,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { AnimatedSplash } from '@/components/AnimatedSplash';
 import { palette, themeVars } from '@/constants/theme';
 import { SessionProvider, skipAuth, useSession } from '@/lib/auth';
 import { restoreLanguage } from '@/lib/i18n';
@@ -41,6 +42,7 @@ function RootNavigator() {
     Mukta_700Bold,
   });
   const [settingsReady, setSettingsReady] = useState(false);
+  const [introDone, setIntroDone] = useState(false);
   const textSize = useTextSize();
   const rootVars = useMemo(() => themeVars(textSizes[textSize]), [textSize]);
 
@@ -90,6 +92,8 @@ function RootNavigator() {
         style={{ position: 'absolute', top: 0, left: 0, right: 0, height: top }}
         className="bg-bg"
       />
+      {/* Launch animation over the app; it removes itself when finished. */}
+      {!introDone ? <AnimatedSplash onDone={() => setIntroDone(true)} /> : null}
     </View>
   );
 }

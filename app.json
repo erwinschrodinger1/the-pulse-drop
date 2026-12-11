@@ -18,7 +18,15 @@
       "@react-native-community/datetimepicker",
       "expo-asset",
       "expo-web-browser",
-      "@maplibre/maplibre-react-native"
+      "@maplibre/maplibre-react-native",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-blank.png",
+          "imageWidth": 64,
+          "backgroundColor": "#F6F8FC"
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
@@ -28,7 +36,7 @@
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "splash": {
-      "image": "./assets/splash.png",
+      "image": "./assets/splash-blank.png",
       "resizeMode": "contain",
       "backgroundColor": "#F6F8FC"
     },
