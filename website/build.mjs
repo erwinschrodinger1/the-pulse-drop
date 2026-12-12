@@ -16,6 +16,11 @@ const SITE_URL = (
   process.env.EXPO_PUBLIC_SHARE_URL ?? 'https://thepulsedrop.nirjalbhurtel.com.np'
 ).replace(/\/$/, '');
 
+// Not on Google Play yet (medical apps need an organisation account), so the APK is
+// attached to each GitHub release under this fixed name; /latest/ always points at the newest.
+const RELEASES = 'https://github.com/erwinschrodinger1/the-pulse-drop/releases';
+const APK_URL = `${RELEASES}/latest/download/the-pulse-drop.apk`;
+
 // lib/legal.ts is TypeScript with one app import; compile it and hand it the site URL.
 function loadLegal() {
   const source = readFileSync(join(root, 'lib/legal.ts'), 'utf8');
@@ -86,6 +91,7 @@ function page({ path, title, description, body, script = '' }) {
       <a href="/#how">How it works</a>
       <a href="/#privacy">Privacy</a>
       <a href="/#faq">FAQ</a>
+      <a href="/#download">Download</a>
     </nav>
   </div>
 </header>
@@ -123,8 +129,8 @@ const home = page({
       <h1>When someone nearby needs blood, you'll know first.</h1>
       <p class="lead">the pulse drop connects families who need blood with willing donors close by. Every request is verified, and your phone number stays private until you choose to help.</p>
       <div class="actions">
-        <a class="button" href="#how">How it works</a>
-        <span class="badge">Coming soon on Google Play</span>
+        <a class="button" href="${APK_URL}">Download for Android</a>
+        <a class="button secondary" href="#download">How to install</a>
       </div>
     </div>
     <div class="hero-art"><img src="/assets/logo-with-text.png" alt="the pulse drop logo: a heart with a drop of blood"></div>
@@ -192,6 +198,23 @@ const home = page({
       <div class="card"><h3>Is it a medical service?</h3><p>No. We help people find each other. In an emergency, also contact the hospital and its blood bank directly.</p></div>
       <div class="card"><h3>Which languages?</h3><p>The app works in English and Nepali, and starts in Nepal. More languages and places can follow.</p></div>
     </div>
+  </div>
+</section>
+
+<section id="download">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">Download</span>
+      <h2>Get the app for Android.</h2>
+      <p class="lead">the pulse drop isn't on Google Play yet, so you install it straight from us. It's free and takes a minute.</p>
+    </div>
+    <ol class="steps">
+      <li><h3>Download</h3><p>On your Android phone, tap <a href="${APK_URL}">Download the app</a> to get <strong>the-pulse-drop.apk</strong>.</p></li>
+      <li><h3>Allow the install</h3><p>Open the file. If Android asks, allow your browser or Files app to install apps, just for this once.</p></li>
+      <li><h3>Install and open</h3><p>Tap Install, then open the pulse drop and create your account.</p></li>
+      <li><h3>Stay updated</h3><p>New versions appear on our <a href="${RELEASES}">releases page</a>. Download and install over the old one; your account and data stay.</p></li>
+    </ol>
+    <p style="margin-top:24px">Only download the app from this website or our <a href="${RELEASES}">GitHub releases</a>. When the app arrives on Google Play, you'll need to uninstall this version and install it from Play once. Your account is kept, so you simply sign in again.</p>
   </div>
 </section>
 
@@ -306,7 +329,7 @@ const notFound = page({
   document.getElementById('nf').innerHTML =
     '<h1>Open this ' + kind + ' in the app</h1>' +
     '<p class="lead">Someone shared a ' + kind + ' from the pulse drop. Open this link on an Android phone with the app installed to see it and help.</p>' +
-    '<p><span class="badge">Coming soon on Google Play</span></p>' +
+    '<p><a class="button" href="${APK_URL}">Download the app for Android</a></p>' +
     '<p><a href="/">What is the pulse drop?</a></p>';
 })();
 </script>`,
