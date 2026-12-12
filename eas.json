@@ -18,6 +18,10 @@
       "autoIncrement": true,
       "environment": "production",
       "android": { "buildType": "app-bundle" }
+    },
+    "apk": {
+      "extends": "production",
+      "android": { "buildType": "apk" }
     }
   },
   "submit": {
